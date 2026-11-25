@@ -1,0 +1,11 @@
+name: network-bungee
+server:
+  platform: paper
+  version: "1.21.4"
+network:
+  proxy: { platform: bungeecord, version: latest }
+  servers:
+    lobby: {}
+    arena: {}
+  default: lobby
+tests: hopper/tests

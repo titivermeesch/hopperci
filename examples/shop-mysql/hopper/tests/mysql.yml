@@ -1,0 +1,6 @@
+name: balances are stored in MySQL
+players: [alice]
+steps:
+  - expect.console: { command: shopstorage, contains: "storage: mysql (connected)" }
+  - console: eco set alice 42
+  - expect.console: { command: shopstorage, contains: "1 rows" }

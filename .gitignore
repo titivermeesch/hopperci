@@ -1,0 +1,21 @@
+node_modules
+dist
+build
+.gradle
+.hopper
+*.log
+.env
+.env.*
+!.env.example
+.docusaurus
+.release
+
+# local data of the web app and worker in dev: caches, uploaded jars, run results
+apps/web/.data
+apps/worker/.data
+# reports generated from example runs
+examples/*/report-*.html
+.playwright-mcp
+
+# Spigot page sources and renders (kept locally, not in the repo)
+/assets/

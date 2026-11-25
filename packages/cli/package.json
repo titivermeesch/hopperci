@@ -1,0 +1,54 @@
+{
+  "name": "hopperci",
+  "version": "0.1.0",
+  "description": "End-to-end tests for Minecraft server plugins",
+  "license": "MIT",
+  "homepage": "https://titivermeesch.github.io/hopperci",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/titivermeesch/hopperci.git",
+    "directory": "packages/cli"
+  },
+  "bugs": "https://github.com/titivermeesch/hopperci/issues",
+  "keywords": [
+    "minecraft",
+    "paper",
+    "spigot",
+    "bukkit",
+    "plugin",
+    "testing",
+    "e2e",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "bin": {
+    "hopper": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.map"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test dist/"
+  },
+  "dependencies": {
+    "@hopperci/agent": "workspace:*",
+    "@hopperci/core": "workspace:*",
+    "picocolors": "^1.1.1",
+    "tar": "^7.5.23",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.10",
+    "typescript": "^7.0.2"
+  }
+}

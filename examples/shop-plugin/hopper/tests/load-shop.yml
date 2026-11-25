@@ -1,0 +1,16 @@
+name: 30 players browsing the shop
+load:
+  bots: 30
+  join: 15s
+  duration: 30s
+  prefix: shop
+  commands: ["/balance"]
+  loop: ["/shop", "/balance"]
+  every: 3s
+  brain: wander
+limits:
+  tps: { min: 18 }
+  mspt: { p95: 50 }
+  heapMb: { max: 2048 }
+  disconnects: 0
+  joinFailures: 0

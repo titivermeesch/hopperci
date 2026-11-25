@@ -1,0 +1,7 @@
+name: isolation
+server:
+  platform: paper
+  version: "1.21.4"
+isolation: file      # fresh server per test file
+retries: 1           # rerun a failed test once
+tests: hopper/tests

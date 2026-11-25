@@ -1,0 +1,21 @@
+tests:
+  - name: paying another player moves coins
+    players: [alice, bob]
+    steps:
+      - console: eco set alice 30
+      - console: eco set bob 0
+      - alice: /pay bob 20
+      - expect.chat: { player: alice, contains: "You paid bob 20 coins." }
+      - expect.chat: { player: bob, contains: "alice paid you 20 coins." }
+      - expect.console: { command: "balance bob", contains: "bob has 20 coins." }
+      - expect.console: { command: "balance alice", contains: "alice has 10 coins." }
+
+  # Fails on purpose: ExampleShop does not reject negative amounts (see README).
+  - name: paying a negative amount is rejected
+    players: [alice, bob]
+    steps:
+      - console: eco set alice 0
+      - console: eco set bob 50
+      - alice: /pay bob -50
+      - expect.console: { command: "balance bob", contains: "bob has 50 coins." }
+      - expect.console: { command: "balance alice", contains: "alice has 0 coins." }

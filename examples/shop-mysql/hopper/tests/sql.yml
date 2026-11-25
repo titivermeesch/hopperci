@@ -1,0 +1,12 @@
+name: a payment is written to the database
+players: [alice, bob]
+steps:
+  - sql: { service: mysql, query: "delete from balances" }
+  - console: eco set alice 30
+  - console: eco set bob 0
+  - alice: /pay bob 20
+  - expect.chat: { player: alice, equals: "paid" }
+  # The plugin saves every balance it holds, so players from earlier tests come back after the delete.
+  - expect.sql: { service: mysql, query: "select amount from balances where amount in (10, 20) order by amount", equals: [[10], [20]] }
+  - expect.sql: { service: mysql, query: "select count(*) from balances where amount between ? and ?", params: [15, 25], equals: [[1]] }
+  - expect.sql: { service: mysql, query: "select uuid from balances where amount in (10, 20)", rows: 2 }

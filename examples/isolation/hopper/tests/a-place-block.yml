@@ -1,0 +1,6 @@
+tests:
+  - name: a block placed in this file
+    players: [alice]
+    steps:
+      - setBlock: { at: [9, 4, 9], type: diamond_block }
+      - expect.block: { at: [9, 4, 9], is: diamond_block }

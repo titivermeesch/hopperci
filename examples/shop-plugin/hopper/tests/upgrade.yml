@@ -1,0 +1,19 @@
+tests:
+  - name: balances survive the upgrade from 0.9
+    players: [alice]
+    upgrade:
+      from: hopper/upgrade/ExampleShop-0.9.0.jar
+      steps:
+        - console: eco set alice 75
+        - expect.file: { path: plugins/ExampleShop/coins.yml, contains: "alice: 75" }
+    steps:
+      - expect.console: { command: "balance alice", contains: "alice has 75 coins" }
+      - expect.file: { path: plugins/ExampleShop/coins.yml.migrated, contains: "alice" }
+
+  - name: balances survive a restart
+    players: [bob]
+    steps:
+      - console: eco set bob 42
+      - restart
+      - expect.player: { name: bob, online: true }
+      - expect.console: { command: "balance bob", contains: "bob has 42 coins" }

@@ -1,0 +1,10 @@
+name: buying fires ShopPurchaseEvent
+players: [alice]
+steps:
+  - subscribe: [ShopPurchaseEvent]
+  - console: eco set alice 5
+  - alice: /shop
+  - expect.window: { player: alice, title: Shop }
+  - alice.click: { slot: 11 }
+  - expect.event: { type: ShopPurchaseEvent, count: 1, where: { player: alice, item: bread, price: 5 } }
+  - expect.inventory: { player: alice, has: bread }

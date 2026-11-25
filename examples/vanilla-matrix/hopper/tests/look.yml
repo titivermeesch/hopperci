@@ -1,0 +1,6 @@
+name: a player can look at a block
+players: [alice]
+steps:
+  - setBlock: { at: [0, 6, 6], type: gold_block }
+  - alice.look: [0, 6, 6]
+  - alice.look: { at: [0, 6, 6] }

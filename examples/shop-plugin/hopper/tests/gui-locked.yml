@@ -1,0 +1,13 @@
+name: shop items cannot be taken out of the GUI
+players: [alice]
+steps:
+  - console: eco set alice 0
+  - alice: /shop
+  - expect.window: { player: alice, title: Shop, slot: 11, item: bread }
+  - alice.click: { slot: 11, button: shift }
+  - alice.click: { slot: 13 }
+  - wait: 10t
+  - expect.window: { player: alice, title: Shop, slot: 11, item: bread }
+  - expect.window: { player: alice, title: Shop, slot: 13, item: diamond_sword }
+  - expect.inventory: { player: alice, lacks: bread }
+  - expect.inventory: { player: alice, lacks: diamond_sword }

@@ -1,0 +1,65 @@
+name: Hopper
+description: Run end-to-end tests for a Minecraft plugin on real servers.
+branding:
+  icon: box
+  color: green
+inputs:
+  directory:
+    description: Folder that contains hopper.yml
+    default: .
+  args:
+    description: Extra arguments for hopper test, e.g. --version 1.21.4
+    default: ""
+outputs:
+  junit:
+    description: Path of the JUnit XML report
+    value: ${{ steps.paths.outputs.junit }}
+  report:
+    description: Path of the HTML report
+    value: ${{ steps.paths.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: |
+          8
+          11
+          17
+          21
+          25
+    - shell: bash
+      working-directory: ${{ inputs.directory }}
+      env:
+        HOPPER_JAVA_8: ${{ env.JAVA_HOME_8_X64 }}
+        HOPPER_JAVA_11: ${{ env.JAVA_HOME_11_X64 }}
+        HOPPER_JAVA_17: ${{ env.JAVA_HOME_17_X64 }}
+        HOPPER_JAVA_21: ${{ env.JAVA_HOME_21_X64 }}
+        HOPPER_JAVA_25: ${{ env.JAVA_HOME_25_X64 }}
+      run: npx --yes hopperci@0.1 test --reporter junit:hopper-report/junit.xml --reporter html:hopper-report/report.html ${{ inputs.args }}
+    - if: always()
+      id: paths
+      shell: bash
+      working-directory: ${{ inputs.directory }}
+      run: |
+        echo "junit=${{ inputs.directory }}/hopper-report/junit.xml" >> "$GITHUB_OUTPUT"
+        echo "report=${{ inputs.directory }}/hopper-report/report.html" >> "$GITHUB_OUTPUT"
+        if [ -f hopper-report/junit.xml ]; then
+          node -e 'const x=require("fs").readFileSync("hopper-report/junit.xml","utf8");const h=x.split("\n").find((l)=>l.startsWith("<testsuites"))||"";const a=(k)=>Number((h.match(new RegExp(" "+k+"=.(\\d+)."))||[])[1]||0);const t=a("tests"),f=a("failures"),e=a("errors");console.log("### Hopper\n\n"+(t-f-e)+" passed, "+f+" failed, "+e+" errored. Open the hopper-report artifact for the HTML report.")' >> "$GITHUB_STEP_SUMMARY"
+        fi
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: hopper-report
+        path: ${{ inputs.directory }}/hopper-report
+        if-no-files-found: ignore
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: hopper-results
+        path: ${{ inputs.directory }}/.hopper/runs
+        if-no-files-found: ignore

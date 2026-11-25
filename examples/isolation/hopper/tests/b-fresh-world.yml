@@ -1,0 +1,4 @@
+name: the next file starts with a fresh world
+players: [alice]
+steps:
+  - expect.block: { at: [9, 4, 9], is: air }

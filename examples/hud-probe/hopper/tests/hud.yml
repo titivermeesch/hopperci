@@ -1,0 +1,36 @@
+tests:
+  - name: a boss bar shows the raid
+    players: [alice]
+    steps:
+      - console: probe bossbar alice
+      - expect.bossbar: { player: alice, contains: "Raid incoming", progress: { min: 0.4, max: 0.6 }, color: red }
+
+  - name: the tab list has a header and footer
+    players: [alice]
+    steps:
+      - console: probe tab alice
+      - expect.tablist: { player: alice, header: "Welcome to Probe", footer: "Players online", has: alice }
+
+  - name: other players see the VIP prefix
+    players: [alice, bob]
+    steps:
+      - console: probe team alice
+      - expect.nametag: { player: bob, of: alice, prefix: "[VIP]", suffix: "*", contains: "[VIP] alice" }
+
+  - name: a hologram floats at the reward spot
+    players: [alice]
+    steps:
+      - console: probe holo 3 5 3 Daily rewards here
+      - expect.hologram: { near: { at: [3, 5, 3], radius: 3 }, contains: "Daily rewards" }
+
+  - name: flames appear around the player
+    players: [alice]
+    steps:
+      - console: probe particle alice
+      - expect.particle: { player: alice, type: flame, count: 10 }
+
+  - name: the player hears the pickup sound
+    players: [alice]
+    steps:
+      - console: probe sound alice
+      - expect.sound: { player: alice, name: experience_orb }

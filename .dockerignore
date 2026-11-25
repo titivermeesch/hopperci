@@ -1,0 +1,11 @@
+**/node_modules
+**/.hopper
+**/dist
+**/build
+**/.gradle
+**/.docusaurus
+**/.data
+**/*.log
+.git
+examples
+harness/build

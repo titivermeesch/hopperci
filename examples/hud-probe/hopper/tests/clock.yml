@@ -1,0 +1,28 @@
+tests:
+  - name: plugins see the project clock
+    players: [alice]
+    steps:
+      - expect.console: { command: probe now, contains: "localdate=2030-01-02" }
+      - expect.console: { command: probe now, contains: "instant=2030-01-02T03:0" }
+      - expect.console: { command: probe now, contains: "date=2030-01-02T03:0" }
+      - expect.console: { command: probe now, contains: "calendar=2030-1-2" }
+
+  - name: advancing the clock moves plugin time
+    players: [alice]
+    steps:
+      - clock.advance: 2d
+      - expect.console: { command: probe now, contains: "localdate=2030-01-04" }
+      - expect.console: { command: probe now, contains: "millis=2030-01-04" }
+
+  - name: a test can set its own clock
+    players: [alice]
+    clock: "2031-06-01T12:00:00Z"
+    steps:
+      - expect.console: { command: probe now, contains: "localdate=2031-06-01" }
+      - clock.set: "2031-12-31T23:59:50Z"
+      - expect.console: { command: probe now, contains: "instant=2031-12-31T23:59:5" }
+
+  - name: the next test is back on the project clock
+    players: [alice]
+    steps:
+      - expect.console: { command: probe now, contains: "localdate=2030-01-02" }

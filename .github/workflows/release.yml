@@ -1,0 +1,69 @@
+# Release HopperCI to npm. Start it from the Actions tab: "release" > Run workflow > pick patch, minor or major.
+# It bumps @hopperci/core, @hopperci/agent and hopperci to the next version, rebuilds the harness jar, builds and
+# tests, publishes the three packages, then commits the version, tags vX.Y.Z and creates a GitHub release.
+# Needs the repository secret NPM_TOKEN: an npm automation token for an account that can publish @hopperci/*.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: current
+
+      - name: Bump version
+        id: version
+        run: echo "version=$(node scripts/bump-version.mjs ${{ inputs.bump }})" >> "$GITHUB_OUTPUT"
+
+      - name: Rebuild the harness jar
+        run: pnpm harness
+
+      - name: Build, test, pack and publish
+        run: scripts/release.sh --publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Commit, tag and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/*/package.json packages/core/assets/hopper-harness.jar action/action.yml
+          git commit -m "Release v${{ steps.version.outputs.version }}"
+          git tag "v${{ steps.version.outputs.version }}"
+          git push origin main "v${{ steps.version.outputs.version }}"
+
+      - name: Create the GitHub release
+        run: gh release create "v${{ steps.version.outputs.version }}" --title "v${{ steps.version.outputs.version }}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

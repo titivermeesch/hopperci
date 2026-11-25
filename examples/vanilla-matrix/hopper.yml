@@ -1,0 +1,6 @@
+name: vanilla-matrix
+server:
+  memory: 1G
+  platform: paper
+  version: ["1.8.8", "1.12.2", "1.16.5", "1.20.4", "1.21.4"]
+tests: hopper/tests

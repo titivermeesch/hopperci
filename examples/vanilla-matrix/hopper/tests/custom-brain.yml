@@ -1,0 +1,8 @@
+name: a custom brain reacts to nearby players
+players: [host, guest]
+steps:
+  - teleport: { player: host, at: [0, 4, 0] }
+  - teleport: { player: guest, at: [30, 4, 0] }
+  - host.brain: { use: brains/greeter.mjs, greeting: welcome }
+  - teleport: { player: guest, at: [2, 4, 0] }
+  - expect.chat: { player: guest, contains: "welcome guest" }

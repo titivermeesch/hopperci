@@ -1,0 +1,6 @@
+name: HopperHarness
+version: ${version}
+main: dev.hopperci.harness.HarnessPlugin
+api-version: "1.13"
+folia-supported: true
+description: Test harness injected by Hopper. Exposes server state to the test runner on localhost.

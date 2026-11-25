@@ -1,0 +1,8 @@
+name: FormDemo
+version: 1.0.0
+main: dev.hopperci.formdemo.FormDemo
+api-version: "1.13"
+depend: [floodgate]
+commands:
+  menu:
+    description: Opens the menu form for Bedrock players

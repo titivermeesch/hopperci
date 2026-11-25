@@ -1,0 +1,25 @@
+{
+  "name": "@hopperci/docs",
+  "private": true,
+  "scripts": {
+    "dev": "docusaurus start --port 3030",
+    "build": "docusaurus build",
+    "serve": "docusaurus serve --port 3030",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@docusaurus/core": "3",
+    "@docusaurus/preset-classic": "3",
+    "@mdx-js/react": "3",
+    "clsx": "^2.1.1",
+    "prism-react-renderer": "^2.4.1",
+    "react": "19",
+    "react-dom": "19"
+  },
+  "devDependencies": {
+    "@docusaurus/module-type-aliases": "3",
+    "@docusaurus/tsconfig": "3",
+    "@docusaurus/types": "3",
+    "typescript": "^5.9.3"
+  }
+}

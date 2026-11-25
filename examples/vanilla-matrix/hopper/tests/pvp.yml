@@ -1,0 +1,9 @@
+name: two fighters settle it
+players: [red, blue]
+retries: 1   # a fight between two bots does not always end within the timeout
+steps:
+  - give: { player: red, item: iron_sword }
+  - give: { player: blue, item: iron_sword }
+  - red.brain: { use: fighter, skill: 0.8 }
+  - blue.brain: { use: fighter, skill: 0.4 }
+  - expect.chat: { player: red, matches: "/(red|blue)\\S* was slain by (red|blue)/", timeout: 60s }

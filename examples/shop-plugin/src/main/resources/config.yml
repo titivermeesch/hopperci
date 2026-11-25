@@ -1,0 +1,29 @@
+storage:
+  type: yaml   # or mysql
+  host: localhost
+  port: 3306
+  database: shop
+  user: root
+  password: ""
+prefix: "[Shop] "
+messages:
+  balance: "Balance: {amount} coins."
+  balance-other: "{player} has {amount} coins."
+  paid: "You paid {player} {amount} coins."
+  received: "{player} paid you {amount} coins."
+  not-enough: "You need {amount} coins."
+  purchased: "Purchased {item} for {price} coins."
+  player-not-found: "Player not found: {player}"
+  pay-self: "You cannot pay yourself."
+  not-a-number: "Not a number: {value}"
+  eco-done: "{player} now has {amount} coins."
+  players-only: "Only players can do that."
+items:
+  - slot: 11
+    material: BREAD
+    name: Bread
+    price: 5
+  - slot: 13
+    material: DIAMOND_SWORD
+    name: Diamond Sword
+    price: 100

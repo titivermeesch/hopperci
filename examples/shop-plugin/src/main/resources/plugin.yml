@@ -1,0 +1,29 @@
+name: ExampleShop
+version: ${version}
+main: dev.hopperci.exampleshop.ExampleShop
+folia-supported: true
+api-version: "1.20"
+description: A tiny coin shop used to demo Hopper.
+commands:
+  balance:
+    description: Show your coin balance, or another player's.
+    usage: /balance [player]
+    aliases: [bal]
+  pay:
+    description: Pay coins to another online player.
+    usage: /pay <player> <amount>
+  eco:
+    description: Admin coin management.
+    usage: /eco <give|take|set> <player> <amount>
+    permission: exampleshop.admin
+  shop:
+    description: Open the shop.
+    usage: /shop
+  shopstorage:
+    description: Show where balances are stored.
+    usage: /shopstorage
+    permission: exampleshop.admin
+permissions:
+  exampleshop.admin:
+    description: Use /eco.
+    default: op

@@ -1,0 +1,10 @@
+name: joining and leaving does not leak
+soak:
+  cycles: 40
+  each: join-leave
+limits:
+  heapGrowthMb: 64
+  leakedPlayers: 0
+  listenersGrowth: 0
+  tasksGrowth: 0
+  pluginErrors: 0

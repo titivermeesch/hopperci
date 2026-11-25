@@ -1,0 +1,30 @@
+{
+  "servers": {
+    "bungeecord latest": {
+      "version": "2111",
+      "build": "2111",
+      "sha256": "1d9dbc31b57b22a37553f160ac1b61762717e9e4a6a1341f3dd27a1f6f2671fd"
+    },
+    "paper 1.20.4": {
+      "version": "1.20.4",
+      "build": "1.20.4-499",
+      "sha256": "cabed3ae77cf55deba7c7d8722bc9cfd5e991201c211665f9265616d9fe5c77b"
+    },
+    "paper 1.21.4": {
+      "version": "1.21.4",
+      "build": "1.21.4-232",
+      "sha256": "5ee4f542f628a14c644410b08c94ea42e772ef4d29fe92973636b6813d4eaffc"
+    },
+    "paper 1.8.8": {
+      "version": "1.8.8",
+      "build": "1.8.8-445",
+      "sha256": "7ff6d2cec671ef0d95b3723b5c92890118fb882d73b7f8fa0a2cd31d97c55f86"
+    },
+    "waterfall latest": {
+      "version": "1.21",
+      "build": "1.21-615",
+      "sha256": "5eda8bfd0691e5088701f87020c68964299586df0faba289a634122d282d598c"
+    }
+  },
+  "plugins": {}
+}

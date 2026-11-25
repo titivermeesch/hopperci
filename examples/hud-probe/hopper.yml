@@ -1,0 +1,8 @@
+name: hud-probe
+server:
+  platform: paper
+  version: "1.21.4"
+plugin: build/libs/HudProbe.jar
+build: gradle jar -q
+clock: "2030-01-02T03:04:05Z"
+tests: hopper/tests

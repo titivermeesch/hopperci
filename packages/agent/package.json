@@ -1,0 +1,58 @@
+{
+  "name": "@hopperci/agent",
+  "version": "0.1.0",
+  "description": "Test-writing and failure-triage agent for Hopper, on the Claude API.",
+  "license": "MIT",
+  "homepage": "https://titivermeesch.github.io/hopperci",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/titivermeesch/hopperci.git",
+    "directory": "packages/agent"
+  },
+  "bugs": "https://github.com/titivermeesch/hopperci/issues",
+  "keywords": [
+    "minecraft",
+    "plugin",
+    "testing",
+    "agent",
+    "claude"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./events": {
+      "types": "./dist/events.d.ts",
+      "default": "./dist/events.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.map"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@hopperci/core": "workspace:*",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.10",
+    "typescript": "^7.0.2"
+  }
+}

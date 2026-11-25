@@ -1,0 +1,25 @@
+tests:
+  - name: console give reaches the player
+    players: [alice]
+    steps:
+      - console: give alice diamond 3
+      - expect.inventory: { player: alice, has: diamond, count: 3 }
+
+  - name: blocks can be set and read back
+    players: [alice]
+    steps:
+      - setBlock: { at: [5, 10, 5], type: gold_block }
+      - expect.block: { at: [5, 10, 5], is: gold_block }
+
+  - name: an operator can change their game mode
+    players: [alice]
+    op: [alice]
+    steps:
+      - alice: /gamemode creative
+      - expect.player: { name: alice, gamemode: creative }
+
+  - name: chat reaches other players
+    players: [alice, bob]
+    steps:
+      - alice: hello there
+      - expect.chat: { player: bob, contains: "hello there" }

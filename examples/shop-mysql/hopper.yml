@@ -1,0 +1,22 @@
+name: ExampleShop on MySQL
+server:
+  platform: paper
+  version: "1.21.4"
+plugin: plugin.jar
+build: cp ../shop-plugin/build/libs/ExampleShop.jar plugin.jar
+services:
+  mysql:
+    image: mysql:8.4
+    env: { MYSQL_ROOT_PASSWORD: hopper, MYSQL_DATABASE: shop }
+    port: 3306
+    ready: "ready for connections.*port: 3306"
+files:
+  plugins/ExampleShop/config.yml:
+    storage:
+      type: mysql
+      host: "{{services.mysql.host}}"
+      port: "{{services.mysql.port}}"
+      database: shop
+      user: root
+      password: hopper
+tests: hopper/tests

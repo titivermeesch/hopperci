@@ -1,0 +1,12 @@
+name: player buys a diamond sword
+players: [alice]
+steps:
+  - console: eco set alice 100
+  - alice: /shop
+  - expect.window: { player: alice, title: Shop, slot: 13, item: diamond_sword }
+  - alice.click: { slot: 13 }
+  - expect.chat: { player: alice, contains: "Purchased Diamond Sword for 100 coins." }
+  - expect.inventory: { player: alice, has: diamond_sword, count: 1 }
+  - alice.closeWindow
+  - alice: /balance
+  - expect.chat: { player: alice, contains: "Balance: 0 coins." }

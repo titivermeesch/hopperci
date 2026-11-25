@@ -1,0 +1,29 @@
+tests:
+  - name: a Bedrock player runs a command and sees the reply
+    players: [bedrock:bob]
+    op: [bob]
+    steps:
+      - bob: /list
+      - expect.chat: { player: bob, contains: "players online" }
+
+  - name: Java and Bedrock players chat with each other
+    players: [alice, bedrock:bob]
+    steps:
+      - alice: hello from java
+      - expect.chat: { player: bob, contains: "hello from java" }
+      - bob: hello from bedrock
+      - expect.chat: { player: alice, contains: "hello from bedrock" }
+
+  - name: a Bedrock player picks a button in a form
+    players: [bedrock:bob]
+    steps:
+      - bob: /menu
+      - expect.form: { player: bob, title: Main menu, button: Creative }
+      - bob.form: { button: Creative }
+      - expect.chat: { player: bob, contains: "You picked Creative." }
+
+  - name: Java players get a chat message instead of a form
+    players: [alice]
+    steps:
+      - alice: /menu
+      - expect.chat: { player: alice, contains: "Forms are for Bedrock players." }

@@ -1,0 +1,13 @@
+name: LeakyPlugin
+version: ${version}
+main: dev.hopperci.leaky.LeakyPlugin
+api-version: "1.20"
+description: Leaks on purpose, to show what Hopper's soak and fuzz tests catch.
+commands:
+  leaky:
+    description: Show or reset what the plugin remembers.
+    usage: /leaky <stats|reset>
+permissions:
+  leaky.reset:
+    description: Use /leaky reset.
+    default: op

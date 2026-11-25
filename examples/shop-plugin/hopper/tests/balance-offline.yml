@@ -1,0 +1,6 @@
+# Fails on purpose: /balance <offline player> throws a NullPointerException (see README).
+name: balance of an offline player
+players: [alice]
+steps:
+  - alice: /balance nobody
+  - expect.chat: { player: alice, contains: "Player not found: nobody" }

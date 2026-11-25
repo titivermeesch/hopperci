@@ -1,0 +1,12 @@
+name: ExampleShop
+server:
+  platform: paper
+  version: ["1.20.6", "1.21.4"]
+  properties:
+    difficulty: peaceful
+  world: flat
+plugin: build/libs/ExampleShop.jar
+build: gradle shadowJar
+tests: hopper/tests
+timeout: 5s
+failOnPluginErrors: true

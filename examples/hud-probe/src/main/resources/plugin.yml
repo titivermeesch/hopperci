@@ -1,0 +1,9 @@
+name: HudProbe
+version: 1.0.0
+main: dev.hopperci.probe.HudProbe
+api-version: "1.13"
+folia-supported: false
+description: Puts things on the HUD and in the world so Hopper's assertions have something to check.
+commands:
+  probe:
+    usage: /probe <bossbar|tab|team|holo|particle|sound|now> [player]

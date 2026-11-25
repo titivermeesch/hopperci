@@ -1,0 +1,7 @@
+name: LeakyPlugin
+server:
+  platform: paper
+  version: "1.21.4"
+plugin: build/libs/LeakyPlugin.jar
+build: gradle shadowJar
+tests: hopper/tests

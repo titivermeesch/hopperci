@@ -1,0 +1,12 @@
+name: buying without enough coins is refused
+players: [alice]
+steps:
+  - console: eco set alice 50
+  - alice: /shop
+  - expect.window: { player: alice, title: Shop }
+  - alice.click: { slot: 13 }
+  - expect.chat: { player: alice, contains: "You need 100 coins." }
+  - expect.inventory: { player: alice, lacks: diamond_sword }
+  - alice.closeWindow
+  - alice: /balance
+  - expect.chat: { player: alice, contains: "Balance: 50 coins." }

@@ -1,0 +1,11 @@
+name: a player moves from the lobby to the arena
+players: [alice]
+steps:
+  - expect.server: { player: alice, is: lobby }
+  - alice: /server arena
+  - expect.server: { player: alice, is: arena }
+  - give: { player: alice, item: diamond, amount: 2 }
+  - expect.inventory: { player: alice, has: diamond, count: 2 }
+  - setBlock@arena: { at: [3, 4, 3], type: gold_block }
+  - expect.block@arena: { at: [3, 4, 3], is: gold_block }
+  - expect.block@lobby: { at: [3, 4, 3], is: air }

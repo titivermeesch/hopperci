@@ -1,0 +1,20 @@
+{
+  "servers": {
+    "paper 1.12.2": {
+      "version": "1.12.2",
+      "build": "1.12.2-1620",
+      "sha256": "3a2041807f492dcdc34ebb324a287414946e3e05ec3df6fd03f5b5f7d9afc210"
+    },
+    "paper 1.21.4": {
+      "version": "1.21.4",
+      "build": "1.21.4-232",
+      "sha256": "5ee4f542f628a14c644410b08c94ea42e772ef4d29fe92973636b6813d4eaffc"
+    },
+    "paper 1.8.8": {
+      "version": "1.8.8",
+      "build": "1.8.8-445",
+      "sha256": "7ff6d2cec671ef0d95b3723b5c92890118fb882d73b7f8fa0a2cd31d97c55f86"
+    }
+  },
+  "plugins": {}
+}
