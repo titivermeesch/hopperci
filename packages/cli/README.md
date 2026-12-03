@@ -29,5 +29,13 @@ Needs Node 20 and Docker, or the JDK your server versions use.
 | `hopper init` | create hopper.yml and a smoke test |
 | `hopper test` | run the tests on every server version in hopper.yml |
 | `hopper generate "<goal>"` | let the agent write tests (needs `ANTHROPIC_API_KEY`) |
+| `hopper record [name]` | record a test while you play on the test server |
+| `hopper import <folder>` | copy an existing server and write hopper.yml and starter tests |
+| `hopper fuzz` | run every plugin command with bad arguments |
+| `hopper triage` | let the agent explain a failed test (needs `ANTHROPIC_API_KEY`) |
+| `hopper report` | render the HTML or JUnit report of a finished run |
+| `hopper doctor` | check Java, Docker, the camera tools and keys |
+| `hopper camera login` | sign in the account that takes in-game screenshots and video |
+| `hopper telemetry` | show or change crash reports and usage counts |
 
 Documentation: https://titivermeesch.github.io/hopperci

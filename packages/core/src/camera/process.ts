@@ -51,6 +51,8 @@ const OPTIONS = (renderDistance: number, guiScale: number) =>
     "maxFps:30",
     "enableVsync:false",
     "fullscreen:false",
+    // old clients (1.8 to 1.16) spin forever on "Unable to access address of buffer" with native epoll on a new JDK
+    "useNativeTransport:false",
     "realmsNotifications:false",
     "showSubtitles:false",
     "hideServerAddress:true",
@@ -58,6 +60,8 @@ const OPTIONS = (renderDistance: number, guiScale: number) =>
     "telemetryOptInExtra:false",
     "onboardingAccessibility:false",
   ].join("\n") + "\n";
+
+const LOG_LIMIT = 20_000_000;
 
 function freeDisplay(): number {
   for (let n = 99; n < 200; n++) if (!existsSync(`/tmp/.X11-unix/X${n}`) && !existsSync(`/tmp/.X${n}-lock`)) return n;
@@ -127,22 +131,30 @@ export class CameraProcess {
       classpath: o.install.classpath.map(abs).join(":"),
     };
     const features = { has_custom_resolution: true, is_quick_play_multiplayer: !o.demo && supportsQuickPlay, is_demo_user: !!o.demo };
-    const jvm = ["-Xmx1G", "-Xms256M", ...expandArgs(o.install.jvmArgs, vars, features)];
+    const jvm = ["-Xmx1G", "-Xms256M", "-Dio.netty.transport.noNative=true", ...expandArgs(o.install.jvmArgs, vars, features)];
     const game = expandArgs(o.install.gameArgs, vars, features);
     if (!modern) game.push("--width", String(this.width), "--height", String(this.height));
     if (!o.demo && !supportsQuickPlay) game.push("--server", o.host, "--port", String(o.port));
     if (o.demo && !modern) game.push("--demo");
 
     const log = createWriteStream(o.logFile);
+    const redact = (text: string) => (o.account.token.length > 8 ? text.split(o.account.token).join("***") : text);
+    // a client stuck in an error loop can write gigabytes; the first part is the useful one
+    let logged = 0;
     this.java = spawn(java, [...jvm, o.install.mainClass, ...game], {
       cwd: o.gameDir,
       env: { ...process.env, DISPLAY: `:${this.display}`, LIBGL_ALWAYS_SOFTWARE: "1", MESA_GL_VERSION_OVERRIDE: "4.5", MESA_GLSL_VERSION_OVERRIDE: "450", __GL_SYNC_TO_VBLANK: "0" },
       stdio: ["ignore", "pipe", "pipe"],
     });
     const onData = (d: Buffer) => {
-      log.write(d);
-      for (const l of d.toString().split("\n")) if (l.trim()) {
-        this.tail.push(o.account.token.length > 8 ? l.split(o.account.token).join("***") : l);
+      const text = redact(d.toString());
+      if (logged < LOG_LIMIT) {
+        log.write(text);
+        logged += text.length;
+        if (logged >= LOG_LIMIT) log.write(`\n[hopper] client.log stopped at ${LOG_LIMIT / 1e6} MB\n`);
+      }
+      for (const l of text.split("\n")) if (l.trim()) {
+        this.tail.push(l);
         if (this.tail.length > 80) this.tail.shift();
       }
     };

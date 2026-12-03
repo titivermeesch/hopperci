@@ -12,7 +12,7 @@ the [Imported server](../examples/imported-server.md) example.
 Use it to:
 
 - **Rehearse an upgrade.** Run the same tests on the Paper version you use now and the one you want to move to.
-- **Check plugin updates.** Swap one jar, run the suite, see what broke before your players do.
+- **Check plugin updates.** Swap one jar and run the suite to see what breaks before your players do.
 - **Guard the important flows.** Joining, `/spawn`, the shop, a minigame queue, what each rank can and can't do.
 - **Load test the server.** Fifty bots on your real setup, with TPS, tick time and memory limits.
 - **Test a network.** A lobby and game servers behind Velocity or BungeeCord, with bots switching between them.
@@ -116,7 +116,7 @@ leaves out:
 - `playerdata/`, `stats/` and `advancements/` in every world, unless `keepPlayerData: true`
 - whatever matches `server.exclude`
 
-Your `server.properties` is kept, with these values forced so bots can join and nothing reaches the outside:
+Hopper keeps your `server.properties` and forces these values so bots can join and nothing reaches the outside:
 `online-mode=false`, `white-list=false`, `enforce-whitelist=false`, `enforce-secure-profile=false`,
 `server-ip=127.0.0.1`, `enable-rcon=false`, `enable-query=false`, `prevent-proxy-connections=false`,
 `player-idle-timeout=0` and `pause-when-empty-seconds=-1`. Hopper picks the port. `server.properties` in
@@ -137,8 +137,8 @@ server:
 ```
 
 Hopper doesn't download anything for `custom`. It records the jar's sha256 in `hopper.lock` and stops when the jar
-changes; run `hopper test --update-lock` after you replace it on purpose. A Paperclip jar is patched once before
-the run, like a downloaded Paper jar.
+changes; run `hopper test --update-lock` after you replace it on purpose. Hopper patches a Paperclip jar once
+before the run, like a downloaded Paper jar.
 
 `hopper import` writes `platform: custom` and `jar: from` when the root jar isn't one it knows.
 
@@ -206,7 +206,7 @@ Anti-cheat, login and anti-bot plugins can stop test bots:
 
 - **Anti-cheat** may flag pathfinding or fast clicks. Give the test players the anti-cheat's bypass permission
   under `permissions:`, or disable checks in a test copy of its config under `files:`.
-- **Login and captcha plugins** (AuthMe, nLogin, LibreLogin, JPremium) stop bots at the door. Turn them off in the
+- **Login and captcha plugins** (AuthMe, nLogin, LibreLogin, JPremium) stop bots at login. Turn them off in the
   test config, or leave them out with `server.exclude: ["plugins/AuthMe*"]`.
 - **Anti-bot and connection limiters** (Sonar, EpicGuard, BotSentry) may refuse many joins from one address.
   Raise their limits in the test config, or exclude them.

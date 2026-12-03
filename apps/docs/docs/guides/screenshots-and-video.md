@@ -33,8 +33,10 @@ Hopper starts the Minecraft Java client on a virtual display (Xvfb, software Ope
 server as an invisible spectator: the camera. Other players can't see it, it sends no join message, and Hopper
 leaves it out of player counts, `reset` and load test numbers.
 
-For each test the camera watches the first player in first person. When a step fails, it switches to that step's
-player and Hopper saves a 1280x720 PNG of the screen. In a proxy network the camera follows the player to the
+For each test the camera watches the first player in first person. A spectator doesn't get the menus or chat of
+the player it watches, so Hopper mirrors them: when the player opens a menu, the camera opens the same one and sees
+it change as the bot clicks, and every chat line the bot gets also appears in the camera's chat. When a step fails,
+the camera switches to that step's player and Hopper saves a 1280x720 PNG of the screen. In a proxy network the camera follows the player to the
 backend they are on.
 
 ## Turn it on
@@ -76,9 +78,18 @@ video: off              # off (default) | failures | all
 | `video: failures` | records every test, keeps the video of tests that failed |
 | `video: all` | keeps every video |
 
-To change it for one run, pass `--screenshots steps` or `--screenshots off` to `hopper test`.
+To change it for one run, pass `--screenshots steps|failures|off` or `--video all|failures|off` to `hopper test`.
 
 Videos are H.264 at 15 frames per second, about 1 to 2 MB per minute of test.
+
+To record a video worth showing, for a store page or a demo, raise the quality and slow the run down:
+
+```bash
+HOPPER_CAMERA_SIZE=1920x1080 HOPPER_CAMERA_FPS=30 HOPPER_CAMERA_CRF=18 HOPPER_STEP_PAUSE_MS=1200 hopper test --video all
+```
+
+Menus scale with the screen size, and the pause after every step lets a viewer follow what the bot does. Step
+times in the results stay the real ones; the pause isn't counted.
 
 ## The built-in renderer
 

@@ -21,7 +21,7 @@ hopper fuzz
       accepted a negative amount and answered "[Shop] fz_tg_rso now has -83 coins."
 ```
 
-With no test files, that run found the two bugs planted in `examples/shop-plugin` and a third that nobody
+With no test files, that run found the two bugs planted in `examples/shop-plugin` and one more that wasn't
 planted.
 
 ## What Hopper tries

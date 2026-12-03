@@ -5,7 +5,7 @@ title: Leaky plugin
 
 # Leaky plugin
 
-A plugin that keeps every player who joins in a list and adds a listener per join. The soak test catches it.
+A plugin that keeps every player who joins in a list and adds a listener per join. Its soak test catches both leaks.
 
 The project is in the `examples/leaky-plugin` folder of the Hopper repository.
 

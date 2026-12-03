@@ -36,6 +36,7 @@ const HELP = `${pc.bold("hopper")} ${pc.dim(VERSION)}  end-to-end tests for Mine
       --platform paper        override server.platform (repeatable)
       --config file           use another config file than hopper.yml
       --filter text           only tests whose name or file contains text
+      --tests <folder>        read tests from this folder instead of tests: in hopper.yml
       --docker | --local      where servers run (default: local Java if found, else Docker)
       --sandbox               Docker on an internal network: no internet, read-only, resource limits
       --no-build              skip the build command
@@ -63,7 +64,7 @@ const HELP = `${pc.bold("hopper")} ${pc.dim(VERSION)}  end-to-end tests for Mine
   hopper telemetry [on|off|test]  show or change crash reports and usage counts
   hopper camera login         sign in the Minecraft account that takes in-game screenshots
   hopper camera status        show which account the camera uses
-    --cell <key>              only run one cell, like paper-1.21.4
+  hopper camera logout        remove the camera account
 `;
 
 async function main() {

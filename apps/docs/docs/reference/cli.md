@@ -52,6 +52,7 @@ when a test failed, 2 on a config or build error.
 | `--no-build` | Skip the `build:` command. |
 | `--update-lock` | Resolve servers and plugins again and rewrite hopper.lock. |
 | `--screenshots <mode>` | `failures`, `steps` or `off` for this run, overriding `screenshots:` in hopper.yml. See [Screenshots and video](../guides/screenshots-and-video.md). |
+| `--video <mode>` | `failures`, `all` or `off` for this run, overriding `video:` in hopper.yml. Needs a camera account. |
 | `--keep-servers` | Keep the server folders of this run for debugging. |
 | `--verbose` | Print server output. |
 | `--json` | Print the [result](./results.md) as JSON, nothing else. |
@@ -116,10 +117,11 @@ missing permission checks, accepted negative amounts and broken invariants. It t
 ```bash
 hopper camera login
 hopper camera status
+hopper camera logout
 ```
 
 `login` signs in the Minecraft account that takes in-game screenshots and video; `status` shows which account
-Hopper uses. See [Screenshots and video](../guides/screenshots-and-video.md).
+Hopper uses; `logout` removes it. See [Screenshots and video](../guides/screenshots-and-video.md).
 
 ## `hopper generate`
 
@@ -170,3 +172,6 @@ both off; `status` shows the setting and `test` sends one test crash report. `ho
 | `HOPPER_AGENT_MODEL` | Model for `hopper generate`. |
 | `HOPPER_NO_TELEMETRY` | `1` turns off crash reports and usage counts. `DO_NOT_TRACK=1` does the same. |
 | `HOPPER_KEEP_RUNS` | How many runs to keep in `.hopper/runs`. Default 20. |
+| `HOPPER_CAMERA_SIZE` | Screen size of the in-game camera, e.g. `1920x1080`. Default `1280x720`. |
+| `HOPPER_CAMERA_FPS`, `HOPPER_CAMERA_CRF` | Frame rate (default 15) and x264 quality (default 30, lower is better) of camera videos. |
+| `HOPPER_STEP_PAUSE_MS` | Wait this long after every step, so a recorded video runs at watching speed. Default 0. |

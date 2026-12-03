@@ -93,7 +93,7 @@ Hopper writes these `server.properties` values; override any of them under `serv
 | `online-mode` | `false` | bots log in without Mojang accounts |
 | `white-list` | `false` | |
 | `difficulty` | `peaceful` | no mobs attacking bots |
-| `spawn-monsters`, `spawn-animals`, `spawn-npcs` | `false` | fewer moving parts |
+| `spawn-monsters`, `spawn-animals`, `spawn-npcs` | `false` | no mobs, animals or villagers in the way |
 | `spawn-protection` | `0` | bots can build at spawn |
 | `view-distance`, `simulation-distance` | `4` | faster boot |
 | `generate-structures` | `false` | |
