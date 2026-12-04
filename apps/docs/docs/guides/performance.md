@@ -28,7 +28,7 @@ paper-1.21.4       tps min 20 avg 20 · mspt avg 5.22 p95 14.75 max 315.76 · he
 ```
 
 `result.json` holds every sample under
-`cells[].metrics`. Paper reports tick durations from 1.15 on; on older servers MSPT shows `-` and Hopper falls
+`cells[].metrics`. Paper reports tick durations from 1.15 on. On older servers MSPT shows `-` and Hopper falls
 back to the longest tick gap.
 
 ## Load tests
@@ -66,7 +66,7 @@ limits:
 ```
 
 Hopper checks the limits against the samples taken after every bot joined. A load test can start with normal
-`steps:` (to set up an arena, for example); they run before the bots join.
+`steps:` (to set up an arena, for example). Those steps run before the bots join.
 
 ### `load`
 
@@ -81,7 +81,7 @@ Hopper checks the limits against the samples taken after every bot joined. A loa
 | `every` | `5s` | interval for `loop`, varied by 25% per bot |
 | `brain` | none | a [brain](./bots-that-play.md) for every bot |
 | `sample` | `1s` | metrics interval |
-| `botsPerProcess` | `20` | bots per helper process; Hopper spreads bots over processes so keepalives don't time out |
+| `botsPerProcess` | `20` | bots per helper process. Hopper spreads bots over processes so keepalives don't time out |
 
 ### `limits`
 
@@ -112,7 +112,7 @@ Each limit shows up as a step in the report, so you see every number, not only t
 
 ## Tips
 
-- Run load tests on fixed hardware; the numbers depend on your machine.
+- Run load tests on fixed hardware, because the numbers depend on your machine.
 - Keep load tests in their own files and run them on their own with `hopper test --filter "players browsing"`,
   or on a low priority schedule, since they take minutes.
 - Spark works next to Hopper: add `modrinth:spark` under `plugins:` and run `spark profiler` through

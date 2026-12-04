@@ -26,7 +26,7 @@ Hopper cuts names to 11 characters before the suffix to stay within Minecraft's 
 whole words only, so `alicex` stays `alicex`.
 
 Turn it off for one test with `uniqueNames: false`, or for the project in hopper.yml. TypeScript tests get the
-suffix too, but no rewriting; use `carol.name`.
+suffix too, but no rewriting. Use `carol.name`.
 
 ## Starting state
 
@@ -45,7 +45,7 @@ Between tests Hopper resets the players while they are still online, then discon
 |---|---|
 | `alice: /cmd args` | runs a command |
 | `alice: text` | sends a chat message |
-| `alice.click: { slot: 13 }` | left-clicks a slot in the open window; `button: right` or `shift` |
+| `alice.click: { slot: 13 }` | left-clicks a slot in the open window. Use `button: right` or `shift` for other clicks |
 | `alice.click: { item: diamond_sword }` | clicks the first slot holding that item (type or display name) |
 | `alice.closeWindow` | closes the open window |
 | `alice.hold: diamond_sword` | moves the item to the hand |
@@ -61,6 +61,6 @@ The [step reference](../reference/steps.md#player-actions) has the full list.
 
 ## Window slots
 
-Slots count from 0 at the top left of the open container. A 27-slot chest GUI has slots 0 to 26; the player's
+Slots count from 0 at the top left of the open container. A 27-slot chest GUI has slots 0 to 26. The player's
 own inventory follows after that and Hopper ignores it for `expect.window`. Run the agent's `try_steps` or a test
 with `expect.window` to see which item sits in which slot: the report prints every slot.

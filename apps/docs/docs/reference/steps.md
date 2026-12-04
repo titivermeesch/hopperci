@@ -71,7 +71,7 @@ Every expectation retries until it passes or its timeout runs out. All of them a
 |---|---|
 | `timeout` | override the wait: `10s` |
 | `not: true` | pass only if the check never succeeds during `within` |
-| `within` | how long `not` watches; default `1s` |
+| `within` | how long `not` watches, default `1s` |
 
 Text arguments: `contains` (case-insensitive), `equals`, or `matches` (a regex, `"/pattern/flags"`).
 
@@ -89,21 +89,21 @@ Text arguments: `contains` (case-insensitive), `equals`, or `matches` (a regex, 
 | `expect.permission` | `player`, `node`, `value?` | `hasPermission(node)` returns `value` (default `true`) |
 | `expect.console` | `command`, text | the output of the console command matches |
 | `expect.log` | text | a WARN or ERROR log line or stack trace matches |
-| `expect.event` | `type`, `count?`, `where?` | events of that class fired; see [Events](../guides/events-and-logs.md) |
-| `expect.balance` | `player`, `equals` / `atLeast` / `atMost` | the Vault balance matches; needs Vault and an economy plugin |
-| `expect.placeholder` | `player`, `text`, text match | PlaceholderAPI resolves `text` to a match; needs PlaceholderAPI |
+| `expect.event` | `type`, `count?`, `where?` | events of that class fired. See [Events](../guides/events-and-logs.md) |
+| `expect.balance` | `player`, `equals` / `atLeast` / `atMost` | the Vault balance matches. Needs Vault and an economy plugin |
+| `expect.placeholder` | `player`, `text`, text match | PlaceholderAPI resolves `text` to a match. Needs PlaceholderAPI |
 | `expect.scoreboard` | `player`, `title?`, `contains?` | the player's sidebar has that title or a line containing the text |
 | `expect.kicked` | `player`, `contains?` | the player got kicked, with a matching reason |
-| `expect.file` | `path`, text | a file in the server folder matches; `path` is relative to the server root |
+| `expect.file` | `path`, text | a file in the server folder matches. `path` is relative to the server root |
 | `expect.entity` | `type`, `near: { at, radius }`, `count?` | entities of that type are near the point |
 | `expect.server` | `player`, `is` | in a proxy network, the player is connected to that backend |
-| `expect.bossbar` | `player`, text, `progress?: { min, max }`, `color?` | the player sees a matching boss bar (1.9+); see [The HUD](../guides/hud.md) |
+| `expect.bossbar` | `player`, text, `progress?: { min, max }`, `color?` | the player sees a matching boss bar (1.9+). See [The HUD](../guides/hud.md) |
 | `expect.tablist` | `player`, `header?`, `footer?`, `has?`, `lacks?` | the tab list header, footer and player list match |
 | `expect.nametag` | `player`, `of`, `prefix?`, `suffix?`, text | `player` sees that prefix, suffix or full tag on `of` |
 | `expect.hologram` | `near: { at, radius }`, text, `player?` | floating text near the point matches |
 | `expect.particle` | `player`, `type`, `count?`, `near?` | the player received at least `count` particles of that type since the last action |
 | `expect.sound` | `player`, `name`, `near?` | the player heard a sound whose id contains `name` since the last action |
-| `expect.sql` | `service`, `query`, `params?`, `equals?` / `rows?` / `contains?` | the query result matches; rows are lists of values, e.g. `equals: [[100]]` |
+| `expect.sql` | `service`, `query`, `params?`, `equals?` / `rows?` / `contains?` | the query result matches. Rows are lists of values, e.g. `equals: [[100]]` |
 
 ## Load tests
 
@@ -114,7 +114,7 @@ A test with a `load:` section joins many bots and checks `limits:` on server per
 
 | Step or section | Does |
 |---|---|
-| `restart` | restarts the server in place; online players join again. `restart@arena`, `restart: { rejoin: false }` |
+| `restart` | restarts the server in place and online players join again. `restart@arena`, `restart: { rejoin: false }` |
 | `upgrade: { from, steps }` | boots an older build, runs `upgrade.steps`, swaps in the build under test, then runs `steps`. See [Restarts and upgrades](../guides/restarts-and-upgrades.md) |
 | `fuzz:` | runs every plugin command with bad arguments as op and as a plain player. See [Fuzzing](../guides/fuzzing.md) |
 | `soak:` | repeats a cycle and checks heap, listeners, tasks and players kept after quitting. See [Soak tests](../guides/soak-tests.md) |

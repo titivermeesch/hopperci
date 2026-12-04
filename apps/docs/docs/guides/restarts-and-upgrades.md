@@ -22,7 +22,7 @@ steps:
 |---|---|
 | `restart` | restart the server (in a proxy network: the default backend) |
 | `restart@arena` | restart one backend |
-| `restart: { rejoin: false }` | leave players offline; bring them back with `alice.join` |
+| `restart: { rejoin: false }` | leave players offline and bring them back with `alice.join` |
 
 A restart takes as long as a boot, 5 to 20 seconds.
 

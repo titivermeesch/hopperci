@@ -1,7 +1,7 @@
 {
   "name": "@hopperci/core",
   "version": "0.1.0",
-  "description": "Run end-to-end tests for Minecraft server plugins on real Paper, Purpur and Folia servers with bot players.",
+  "description": "Run end-to-end tests for Minecraft server plugins on real servers with bot players.",
   "license": "MIT",
   "homepage": "https://titivermeesch.github.io/hopperci",
   "repository": {

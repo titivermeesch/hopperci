@@ -52,7 +52,7 @@ Add `player: alice` to check one player's view.
 ```
 
 Particles `alice`'s client received since the last action. `type` is the particle id (`flame`, `heart`,
-`happy_villager`). `count` is the minimum number of particles; `near` limits where they appeared.
+`happy_villager`). `count` is the minimum number of particles. `near` limits where they appeared.
 
 ## Sounds
 

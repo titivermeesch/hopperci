@@ -34,7 +34,7 @@ run the number of ticks you ask for, however slow the machine is:
 ```
 
 `tick.step` returns once the server has run the ticks. Tasks your plugin schedules with the Bukkit scheduler
-follow the game clock; tasks that use Java timers or `System.currentTimeMillis()` do not. Shorten those through
+follow the game clock. Tasks that use Java timers or `System.currentTimeMillis()` do not. Shorten those through
 your plugin's config in `files:` instead.
 
 ## Waits

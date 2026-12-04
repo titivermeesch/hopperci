@@ -39,7 +39,7 @@ steps:
 | Field | Meaning |
 |---|---|
 | `network.proxy` | `platform: velocity` or `bungeecord`, `version`, its own `plugins` and `files` (for proxy plugins), and `from`, an existing proxy folder |
-| `network.servers.<name>` | a backend. `plugin` (default `true`) installs your plugin there; `plugins`, `files` and `properties` apply to that backend only; `from` is an existing server folder to start from |
+| `network.servers.<name>` | a backend. `plugin` (default `true`) installs your plugin there. `plugins`, `files` and `properties` apply to that backend only. `from` is an existing server folder to start from |
 | `network.default` | where players land, and the backend for server steps without `@name` |
 
 `server.platform` and `server.version` apply to every backend, so the [version matrix](./versions.md) still works:
@@ -98,7 +98,7 @@ tests: hopper/tests
 ```
 
 Hopper runs one server version per network. When the backends run different versions, the import says so and
-picks the default server's; list more versions under `server.version` to run the network on each.
+picks the default server's. List more versions under `server.version` to run the network on each.
 
 The starter tests in `hopper/tests/network.yml` check that a player lands on the default server, that `/server
 <name>` moves them to every other one, and that `/plugins` on each backend lists its imported plugins.
@@ -107,7 +107,7 @@ Hopper keeps the proxy's plugins and configs and its server names and `try` (or 
 overrides what a test network needs: the listener address, `online-mode`, the forwarding mode and secret, and the
 backend addresses. It drops forced hosts. On the backends it writes its own forwarding settings into
 `spigot.yml` and `config/paper-global.yml` and keeps the rest of those files. The copy rules are the same as for
-[`server.from`](../guides/whole-server.md#what-hopper-copies); proxy logs, jars, `forwarding.secret` and
+[`server.from`](../guides/whole-server.md#what-hopper-copies). Proxy logs, jars, `forwarding.secret` and
 BungeeCord's `modules/` stay behind.
 
 The import also warns about login and anti-bot plugins on the proxy (LibreLogin, nLogin, JPremium, Sonar,

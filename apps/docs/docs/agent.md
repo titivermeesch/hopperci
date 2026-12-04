@@ -74,7 +74,7 @@ hopper generate "<goal>" [--dir path] [--model claude-opus-5-5]
 | Option | Meaning |
 |---|---|
 | `goal` | What to cover. Without one, the agent covers the main commands, permissions and GUIs. |
-| `--dir` | Project folder; default the current folder. |
+| `--dir` | Project folder. Defaults to the current folder. |
 | `--model` | Claude model id. Default `claude-opus-5-5`, or `HOPPER_AGENT_MODEL`. |
 
 The agent uses the first platform and version from hopper.yml for its sandbox server.
@@ -94,8 +94,8 @@ with a verdict and proposed fixes:
 
 | Verdict | Meaning |
 |---|---|
-| `plugin_bug` | the plugin does the wrong thing; the fix is a source change |
-| `test_bug` | the test expects the wrong thing; the fix is a test change |
+| `plugin_bug` | the plugin does the wrong thing, so the fix is a source change |
+| `test_bug` | the test expects the wrong thing, so the fix is a test change |
 | `flaky` | the test passes on some runs |
 | `environment` | the server setup is wrong: missing dependency, config, version |
 | `unknown` | not enough evidence |

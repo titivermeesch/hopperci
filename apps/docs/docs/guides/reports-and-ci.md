@@ -40,12 +40,12 @@ server log.
 | JUnit | Hopper |
 |---|---|
 | `testsuite` | one server: platform and version, e.g. `paper-1.21.4` |
-| `testcase` | one test; `classname` is `<server>.<test file>` |
+| `testcase` | one test. `classname` is `<server>.<test file>` |
 | `failure` | a failed step, with the step list |
 | `error` | a test that could not run, or a server that failed to start |
 | `system-out` | the steps and the replay as text |
 | `system-err` | the last 80 lines of the server log |
-| properties | platform, version, server build, TPS and tick time; per test `flaky` and `attempts` |
+| properties | platform, version, server build, TPS and tick time, plus `flaky` and `attempts` per test |
 
 A flaky test (failed, then passed on a retry) counts as passed and carries the property `flaky=true`.
 
@@ -121,5 +121,5 @@ pipeline {
 }
 ```
 
-The runner needs Node 20 and either the JDKs your server versions use or Docker; see
+The runner needs Node 20 and either the JDKs your server versions use or Docker. See
 [Versions and platforms](../config/versions.md#java-versions).

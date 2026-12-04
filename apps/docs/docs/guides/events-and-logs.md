@@ -7,7 +7,7 @@ title: Events and logs
 
 ## Bukkit and plugin events
 
-`expect.event` checks that an event fired. Use the class's simple name; Hopper finds Bukkit events and your
+`expect.event` checks that an event fired. Use the class's simple name. Hopper finds Bukkit events and your
 plugin's own events by scanning the loaded plugin jars.
 
 ```yaml

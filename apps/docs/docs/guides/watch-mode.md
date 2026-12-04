@@ -35,7 +35,7 @@ to stop. Hopper stops the servers before it exits.
 | a test file (`.yml`, `.test.ts`) | reruns that file |
 | a helper next to the tests (a brain module, a shared `.ts`) | reruns every test |
 | the plugin jar | restarts the server with the new jar, then reruns every test |
-| source files, with `--build-on-change` | runs `build:` from hopper.yml; the new jar then triggers a restart |
+| source files, with `--build-on-change` | runs `build:` from hopper.yml, and the new jar then triggers a restart |
 
 Hopper waits until the jar stops growing before it swaps it, so a build that is still writing the file doesn't
 cause a half-loaded plugin.
@@ -61,7 +61,7 @@ state survives, scheduled tasks pile up. Use it for quick checks and run without
 
 ## Things to know
 
-- Watch mode doesn't write `hopper.lock`; it uses the lock as it is.
+- Watch mode doesn't write `hopper.lock`. It uses the lock as it is.
 - Hopper doesn't reset plugin data between reruns, the same as between tests in a normal run. Set the state a test needs
   at its start.
 - Hopper keeps the watch server folder in `.hopper/watch/`.

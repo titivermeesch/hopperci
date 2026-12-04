@@ -16,7 +16,7 @@ hopper doctor
 ```
 
 Checks what Hopper needs on this machine and says what happens without it. Hopper needs a writable cache, and
-Docker or a local JDK; `doctor` exits 1 when one of those is missing. Everything else has a fallback: a missing JDK runs that
+Docker or a local JDK. `doctor` exits 1 when one of those is missing. Everything else has a fallback: a missing JDK runs that
 server version in a container, and without Xvfb, Mesa, ffmpeg or a [`hopper camera login`](../guides/screenshots-and-video.md), screenshots use the
 built-in renderer and video is off. It also reports the Anthropic key (for `generate` and `triage`) and whether
 the download sites are reachable.
@@ -56,7 +56,7 @@ when a test failed, 2 on a config or build error.
 | `--keep-servers` | Keep the server folders of this run for debugging. |
 | `--verbose` | Print server output. |
 | `--json` | Print the [result](./results.md) as JSON, nothing else. |
-| `--reporter junit[:file]` | Write JUnit XML; `html[:file]` writes the HTML report. Repeat for both. See [Reports and CI](../guides/reports-and-ci.md). |
+| `--reporter junit[:file]` | Write JUnit XML. `html[:file]` writes the HTML report. Repeat for both. See [Reports and CI](../guides/reports-and-ci.md). |
 | `--watch` | Keep the server running and rerun tests on changes. See [Watch mode](../guides/watch-mode.md). |
 | `--all-cells` | With `--watch`: keep every server of the matrix running. |
 | `--build-on-change` | With `--watch`: run `build:` when source files change. |
@@ -67,7 +67,7 @@ otherwise.
 
 Results go to `.hopper/runs/<id>/`: `result.json`, `prepared.json`, and per server `cells/<key>/server.log`,
 screenshots and videos. Hopper deletes the copied server folders after the run (`--keep-servers` keeps them) and
-keeps the newest 20 runs; set `HOPPER_KEEP_RUNS` to change that.
+keeps the newest 20 runs. Set `HOPPER_KEEP_RUNS` to change that.
 
 ## `hopper import`
 
@@ -80,7 +80,7 @@ Copies an existing server, or a proxy with its servers, into `--out` (default `.
 with [`server.from`](../guides/whole-server.md#serverfrom) and starter tests in `hopper/tests/`. A source is a
 local folder or `user@host:/path`, which Hopper fetches over SSH with rsync (or scp when rsync is missing). It detects the
 platform and version, and warns about files with secrets (paths only), database settings and plugins that stop
-bots. A folder with a proxy and its servers next to it imports as a network; see
+bots. A folder with a proxy and its servers next to it imports as a network. See
 [Importing a network](../config/networks.md#importing-a-network). Does nothing when hopper.yml exists or `--out`
 is not empty.
 
@@ -120,8 +120,8 @@ hopper camera status
 hopper camera logout
 ```
 
-`login` signs in the Minecraft account that takes in-game screenshots and video; `status` shows which account
-Hopper uses; `logout` removes it. See [Screenshots and video](../guides/screenshots-and-video.md).
+`login` signs in the Minecraft account that takes in-game screenshots and video. `status` shows which account
+Hopper uses, and `logout` removes it. See [Screenshots and video](../guides/screenshots-and-video.md).
 
 ## `hopper generate`
 
@@ -160,7 +160,7 @@ Neither contains your plugin's code or errors, names of plugins, servers or play
 logs or results beyond the counts above.
 
 The first run prints a line about it. `hopper telemetry off`, `HOPPER_NO_TELEMETRY=1` or `DO_NOT_TRACK=1` turns
-both off; `status` shows the setting and `test` sends one test crash report. `hopper doctor` shows the setting too.
+both off. `status` shows the setting and `test` sends one test crash report. `hopper doctor` shows the setting too.
 
 ## Environment variables
 

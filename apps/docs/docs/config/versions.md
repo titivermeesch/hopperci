@@ -82,4 +82,4 @@ error and says so.
 - **Console output.** Before 1.19, Hopper captures what plugins send to the console sender, but not the output
   of vanilla commands. Check the effect instead: `expect.inventory` after `give`, `expect.block` after `setblock`.
 - **Flat world.** The surface is at y = 4 on every version, and Hopper pins the spawn to 0, 4, 0.
-- **Folia** has no tick control; `tick.*` steps fail there with an error that says so.
+- **Folia** has no tick control, so `tick.*` steps fail there with an error that says so.

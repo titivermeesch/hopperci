@@ -13,7 +13,7 @@ every test.
 
 | | In-game camera | Built-in renderer |
 |---|---|---|
-| Needs | `hopper camera login` with an account that owns Minecraft: Java Edition, Linux with Xvfb, Mesa and ffmpeg | nothing; on by default |
+| Needs | `hopper camera login` with an account that owns Minecraft: Java Edition, Linux with Xvfb, Mesa and ffmpeg | nothing, on by default |
 | Blocks and textures | the real game, with lighting | default textures, no lighting |
 | Players and mobs | yes | yes, with default textures |
 | Chat, action bar, titles, boss bars | on screen | no |
@@ -89,7 +89,7 @@ HOPPER_CAMERA_SIZE=1920x1080 HOPPER_CAMERA_FPS=30 HOPPER_CAMERA_CRF=18 HOPPER_ST
 ```
 
 Menus scale with the screen size, and the pause after every step lets a viewer follow what the bot does. Step
-times in the results stay the real ones; the pause isn't counted.
+times in the results stay the real ones because the pause isn't counted.
 
 ## The built-in renderer
 
@@ -114,5 +114,5 @@ The client uses one CPU core and about 1 GB of memory while a cell runs.
 - **"camera client did not join"**: the client log is in `.hopper/runs/<id>/cells/<key>/camera/client.log`. A
   plugin that kicks unknown players, a whitelist, or a full server stops the camera too.
 - **Black or empty pictures**: software OpenGL needs the Mesa drivers (`libgl1-mesa-dri` on Debian and Ubuntu).
-- **Old versions**: clients before 1.20.5 need Java 8 or 17 locally; Hopper picks the exact version the client
+- **Old versions**: clients before 1.20.5 need Java 8 or 17 locally. Hopper picks the exact version the client
   asks for and falls back to the renderer when it is missing.

@@ -15,4 +15,4 @@ const out = await runAgent({ projectDir: ".", goal: "cover /pay, including inval
 console.log(out.files.map((f) => f.path), out.suspectedBugs);
 ```
 
-The CLI uses this package for `hopper generate`; most people use it through the CLI.
+The CLI uses this package for `hopper generate`, but most people use it through the CLI.

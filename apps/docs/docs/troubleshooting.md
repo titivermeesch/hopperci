@@ -21,7 +21,7 @@ Hopper stops a server when any plugin fails to load. It explains the causes it r
 | `class files target Java 17 ... CraftBukkit 1.13-1.15 rewrites plugin bytecode` | Compile with `--release 8` or `11` for those versions, or drop them from the matrix. |
 | `compiled for a newer Java than the server runs on` | Lower your Java target, or test newer versions only. |
 | `is not marked as Folia-compatible` | Add `folia-supported: true` to plugin.yml once your plugin uses Folia's schedulers, or remove `folia`. |
-| `Missing dependency plugins: [Vault]` | Add the plugin under `plugins:`; see [Dependencies](./config/dependencies.md). |
+| `Missing dependency plugins: [Vault]` | Add the plugin under `plugins:`. See [Dependencies](./config/dependencies.md). |
 
 For anything else, search the server log for your plugin's name.
 
@@ -42,7 +42,7 @@ ViaVersion is missing or failed to load. Check the log for ViaVersion errors.
 - Hopper strips color codes and formatting but not Unicode look-alikes: `contains` is literal.
 - `expect.chat` only sees messages since the last action step. A message sent on join comes before your first
   action: check it right after `players` join, before any other action, or use `expect.chat` as the first step.
-- The bot name has a suffix. Write `alice` in YAML and Hopper rewrites it; in TypeScript use `alice.name`.
+- The bot name has a suffix. Write `alice` in YAML and Hopper rewrites it. In TypeScript use `alice.name`.
 
 ## Tests pass alone but fail together
 

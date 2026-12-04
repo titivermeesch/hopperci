@@ -50,13 +50,13 @@ ignoreLogs: ["Could not check for updates"]
 | `server.keepPlayerData` | `false` | Copy `playerdata/`, `stats/` and `advancements/` from `server.from`. |
 | `server.worldArea` | | `{ center: [x, z], radius }`, or one per `overworld`, `nether`, `end`: copy only those region files. |
 | `server.jar` | | A server jar for `platform: custom`, or `from` for the jar in `server.from`. |
-| `plugin` | | Your plugin jar. One `*` wildcard in the file name is allowed; the newest match wins. Leave it out to test only the server and dependencies. |
+| `plugin` | | Your plugin jar. One `*` wildcard in the file name is allowed, and the newest match wins. Leave it out to test only the server and dependencies. |
 | `build` | | Shell command run before tests. `hopper test --no-build` skips it. |
 | `plugins` | `[]` | Dependency plugins. See [Dependencies](./dependencies.md). |
 | `files` | `{}` | Files to put in the server folder before it starts. |
 | `tests` | `hopper/tests` | Folder with test files. |
 | `timeout` | `5s` | Default wait for `expect.*` steps. |
-| `failOnPluginErrors` | `true`, or `all` without `plugin:` | `true` fails a test when your plugin logs an error with a stack trace; `all` when any plugin or the server does; `false` never. |
+| `failOnPluginErrors` | `true`, or `all` without `plugin:` | `true` fails a test when your plugin logs an error with a stack trace. `all` fails it when any plugin or the server does. `false` never fails it. |
 | `failOnWatchdog` | `true` | Fail the running test when Paper's watchdog reports a stalled main thread. |
 | `uniqueNames` | `true` | Give bots a random suffix per test. See [Players](../guides/players.md#unique-names). |
 | `ignoreLogs` | `[]` | Regular expressions for log lines that never fail a test. Hopper always ignores Paper's "Error while parsing version" from its update check. |
@@ -86,7 +86,7 @@ Use this to shorten timers, turn on debug output, or point your plugin at SQLite
 
 ## Server defaults
 
-Hopper writes these `server.properties` values; override any of them under `server.properties`:
+Hopper writes these `server.properties` values. Override any of them under `server.properties`:
 
 | Property | Value | Why |
 |---|---|---|

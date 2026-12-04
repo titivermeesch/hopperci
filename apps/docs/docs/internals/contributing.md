@@ -22,7 +22,7 @@ gradle shadowJar
 node ../../packages/cli/dist/index.js test --no-build
 ```
 
-`examples/shop-plugin` has two planted bugs; its tests should report 6 passed and 2 failed on every version.
+`examples/shop-plugin` has two planted bugs, and its tests should report 6 passed and 2 failed on every version.
 `examples/vanilla-matrix` checks basics from 1.8.8 to 1.21.4 without a plugin of its own.
 
 ## Unit tests
@@ -51,6 +51,6 @@ pnpm dev                         # http://localhost:3030
 
 `packages/cli/src/telemetry.ts` sends CLI crashes and usage to Sentry without the Sentry SDK. Crashes arrive as
 issues. Each command arrives as a transaction named `hopper <command>`, with the features as tags and the counts
-as measurements; query them in Sentry's Explore or Discover, grouped by tag. Set the project's DSN in
-`BUILT_IN_DSN` before a release; without it, both are off. `HOPPER_SENTRY_DSN` overrides it, which is how you point
+as measurements. Query them in Sentry's Explore or Discover, grouped by tag. Set the project's DSN in
+`BUILT_IN_DSN` before a release. Without it, both are off. `HOPPER_SENTRY_DSN` overrides it, which is how you point
 a local build at a test project. Check a setup with `hopper telemetry test`.

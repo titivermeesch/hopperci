@@ -54,14 +54,14 @@ without the prefix. Bedrock bots get the same random suffix as Java bots (see
 | Step | Bedrock bots |
 |---|---|
 | `bob: /cmd`, `bob: text`, `bob.say`, `bob.command` | yes |
-| `bob.form: { button: 1 }` or `{ button: "Creative" }` | answers the newest open form; a modal form takes button 0 (yes) or 1 (no) |
+| `bob.form: { button: 1 }` or `{ button: "Creative" }` | answers the newest open form. A modal form takes button 0 (yes) or 1 (no) |
 | `bob.form: { values: [...] }` | answers a custom form with its values in order |
 | `bob.form: { close: true }`, `bob.closeWindow` | closes the open form |
 | `bob.leave`, `bob.join` | yes |
 | `expect.chat`, `expect.actionbar`, `expect.title`, `expect.kicked` | yes |
-| `expect.form: { player, title?, contains?, button? }` | a form arrived since the last action; `contains` matches the text and buttons |
+| `expect.form: { player, title?, contains?, button? }` | a form arrived since the last action. `contains` matches the text and buttons |
 | server-side checks (`expect.inventory`, `expect.player`, `expect.permission`, ...) | yes, through the harness |
-| movement, clicking inventory slots, placing, digging, attacking, brains | not yet; use a Java bot for these |
+| movement, clicking inventory slots, placing, digging, attacking, brains | not yet, use a Java bot for these |
 
 Forms are how Bedrock players see menus that Java players get as chest GUIs. Plugins send them through the
 Floodgate or Geyser API.
@@ -70,6 +70,6 @@ Floodgate or Geyser API.
 
 - Single servers only. On a proxy network Geyser belongs on the proxy, and Hopper does not set that up yet.
 - **Needs internet access.** For every Bedrock login, Geyser fetches Mojang's login keys from
-  `client.discovery.minecraft-services.net`. Bedrock tests can't run with `--sandbox`, which has no network; Hopper stops with that message instead of timing out. `hopper doctor` checks the address.
+  `client.discovery.minecraft-services.net`. Bedrock tests can't run with `--sandbox`, which has no network. Hopper stops with that message instead of timing out. `hopper doctor` checks the address.
 - Hopper uses the newest Geyser and Floodgate builds. It does not pin them in `hopper.lock` yet.
 - Each Bedrock bot gets its own Floodgate UUID, derived from its name.

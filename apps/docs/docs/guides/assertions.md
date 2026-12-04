@@ -5,8 +5,8 @@ title: Assertions
 
 # Assertions
 
-Every `expect.*` step polls until its check passes or its timeout runs out. The default timeout is 5 seconds;
-change it per project (`timeout:` in hopper.yml), per test (`timeout:` on the test) or per step:
+Every `expect.*` step polls until its check passes or its timeout runs out. The default timeout is 5 seconds.
+Change it per project (`timeout:` in hopper.yml), per test (`timeout:` on the test) or per step:
 
 ```yaml
 - expect.chat: { player: alice, contains: "Teleported", timeout: 10s }

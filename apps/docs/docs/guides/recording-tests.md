@@ -133,6 +133,6 @@ The replay runs your checks too. A check that fails stops the replay, and Hopper
 
 - Tests start from an empty inventory in survival mode. If you used creative mode or items you already had,
   add `give:` steps at the start or record with `--op` and hand yourself items with commands.
-- Stand still between actions that depend on where you look; Hopper records block positions, not camera angles.
+- Stand still between actions that depend on where you look, because Hopper records block positions, not camera angles.
 - Recording works best for flows built on commands and GUIs. For combat or movement-heavy scenarios, give bots a
   [brain](./bots-that-play.md) instead.

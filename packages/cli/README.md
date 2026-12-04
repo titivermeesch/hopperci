@@ -1,6 +1,6 @@
 # hopperci
 
-End-to-end tests for Minecraft server plugins. Hopper boots a real Paper, Purpur or Folia server with your plugin,
+End-to-end tests for Minecraft server plugins. Hopper boots a real server with your plugin,
 connects bot players, runs your scenarios and shows you what each player saw.
 
 ```bash
@@ -21,6 +21,8 @@ steps:
   - expect.chat: { player: alice, contains: "Purchased Diamond Sword" }
   - expect.inventory: { player: alice, has: diamond_sword }
 ```
+
+Hopper is only tested on Linux for now. On Windows, WSL2 is the closest match.
 
 Needs Node 20 and Docker, or the JDK your server versions use.
 

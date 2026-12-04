@@ -9,13 +9,13 @@ Hopper can run your whole server: every plugin, its configs, your worlds and you
 do on it before you change the live one. `hopper import` sets it up from a server folder. For a worked run, see
 the [Imported server](../examples/imported-server.md) example.
 
-Use it to:
+Some ways to use it:
 
-- **Rehearse an upgrade.** Run the same tests on the Paper version you use now and the one you want to move to.
-- **Check plugin updates.** Swap one jar and run the suite to see what breaks before your players do.
-- **Guard the important flows.** Joining, `/spawn`, the shop, a minigame queue, what each rank can and can't do.
-- **Load test the server.** Fifty bots on your real setup, with TPS, tick time and memory limits.
-- **Test a network.** A lobby and game servers behind Velocity or BungeeCord, with bots switching between them.
+- Run the same tests on the Paper version you use now and the one you want to move to.
+- Swap one plugin jar for its update and run the suite to see what breaks.
+- Cover the flows your players depend on, such as joining, `/spawn`, the shop, a minigame queue and what each rank can do.
+- Load test your real setup with many bots and limits on TPS, tick time and memory.
+- Test a lobby and game servers behind Velocity or BungeeCord, with bots switching between them.
 
 ## Import a server folder
 
@@ -65,12 +65,12 @@ The import warns about three things and never prints a secret's value:
   the folder out of git.
 - **Database settings.** A plugin that talks to MySQL, PostgreSQL, Redis or MongoDB will find nothing at its
   production address. Start the database as a [service](../config/services.md) and write
-  `{{services.mysql.host}}` and `{{services.mysql.port}}` into the copied config; Hopper fills those in under
+  `{{services.mysql.host}}` and `{{services.mysql.port}}` into the copied config. Hopper fills those in under
   `server.from` too.
 - **Plugins that stop bots.** See [Bots and protective plugins](#bots-and-protective-plugins).
 
-For a proxy network, point `hopper import` at the folder that holds the proxy and its servers, or name each one;
-see [Importing a network](../config/networks.md#importing-a-network).
+For a proxy network, point `hopper import` at the folder that holds the proxy and its servers, or name each one.
+See [Importing a network](../config/networks.md#importing-a-network).
 
 ## `server.from`
 
@@ -120,7 +120,7 @@ Hopper keeps your `server.properties` and forces these values so bots can join a
 `online-mode=false`, `white-list=false`, `enforce-whitelist=false`, `enforce-secure-profile=false`,
 `server-ip=127.0.0.1`, `enable-rcon=false`, `enable-query=false`, `prevent-proxy-connections=false`,
 `player-idle-timeout=0` and `pause-when-empty-seconds=-1`. Hopper picks the port. `server.properties` in
-hopper.yml still wins over all of it. In `bukkit.yml` Hopper sets `connection-throttle: -1`; in `spigot.yml` and
+hopper.yml still wins over all of it. In `bukkit.yml` Hopper sets `connection-throttle: -1`. In `spigot.yml` and
 `config/paper-global.yml` it turns proxy forwarding off, unless the server runs behind a test proxy.
 
 Set `server.world: flat` (or `void`, `normal`) to start from a fresh world and skip the copied ones.
@@ -137,7 +137,7 @@ server:
 ```
 
 Hopper doesn't download anything for `custom`. It records the jar's sha256 in `hopper.lock` and stops when the jar
-changes; run `hopper test --update-lock` after you replace it on purpose. Hopper patches a Paperclip jar once
+changes. Run `hopper test --update-lock` after you replace it on purpose. Hopper patches a Paperclip jar once
 before the run, like a downloaded Paper jar.
 
 `hopper import` writes `platform: custom` and `jar: from` when the root jar isn't one it knows.

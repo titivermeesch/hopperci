@@ -1,6 +1,6 @@
 # Hopper
 
-End-to-end tests for Minecraft server plugins. Hopper boots a real Paper, Folia or Purpur server with your
+End-to-end tests for Minecraft server plugins. Hopper boots a real server with your
 plugin, connects bot players, runs your scenarios and reports what each player saw.
 
 ```yaml
@@ -28,7 +28,7 @@ hopper  ExampleShop 1.0.0
   ■ 1 passed · 1 failed  21.0s
 ```
 
-Full documentation lives in `apps/docs` (Docusaurus): `pnpm docs` serves it on http://localhost:3030.
+The documentation is in `apps/docs` (Docusaurus). `pnpm run docs` serves it on http://localhost:3030/hopperci/.
 
 ## Quick start
 
@@ -40,8 +40,10 @@ hopper test          # builds the plugin, boots the server, runs the tests
 hopper generate "cover /pay and the shop GUI"   # the agent writes tests (needs ANTHROPIC_API_KEY)
 ```
 
+Hopper is only tested on Linux for now. On Windows, WSL2 is the closest match.
+
 You need Node 20 and Docker, or the JDKs your server versions need (8 for 1.8-1.16, 17 for 1.17-1.20.4, 21 for
-1.20.5-1.21, 25 for 26.x). Hopper uses a local JDK only when its major version matches exactly; otherwise it runs
+1.20.5-1.21, 25 for 26.x). Hopper uses a local JDK only when its major version matches exactly. Otherwise it runs
 the server in an `eclipse-temurin` container with the right JDK.
 
 `hopper test --sandbox` runs each server in a container on an internal Docker network: no internet, read-only
@@ -71,7 +73,7 @@ ignoreLogs: ["Could not check for updates"]
 ```
 
 The first run writes `hopper.lock` with the exact server build and the sha256 of every dependency jar. Commit
-it. Later runs refuse jars that changed; `hopper test --update-lock` re-resolves them.
+it. Later runs refuse jars that changed, and `hopper test --update-lock` re-resolves them.
 
 ## Writing tests
 
@@ -96,7 +98,7 @@ test("buying bread twice costs 10 coins", { players: ["carol"], events: ["ShopPu
 ```
 
 Each test gets fresh bots with a random suffix (`alice` joins as `alice_k3f9`), so offline-mode UUIDs and plugin
-data from one test can't leak into the next. Hopper rewrites `alice` everywhere in a YAML test; in TypeScript use
+data from one test can't leak into the next. Hopper rewrites `alice` everywhere in a YAML test. In TypeScript use
 `carol.name`. Turn it off with `uniqueNames: false`.
 
 A test fails when the plugin under test logs an error with a stack trace, or when Paper's watchdog reports a

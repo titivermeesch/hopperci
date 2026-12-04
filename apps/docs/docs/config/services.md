@@ -32,7 +32,7 @@ files:
 | `image` | Docker image, with a tag |
 | `env` | environment variables for the container |
 | `port` | the port the service listens on inside the container |
-| `ready` | regular expression on the container log that means "ready"; leave it out to wait until the port accepts connections |
+| `ready` | regular expression on the container log that means "ready". Leave it out to wait until the port accepts connections |
 | `command` | optional command for the container |
 | `timeout` | seconds to wait for ready, default 120 |
 
@@ -90,8 +90,8 @@ for example to set up data before a test.
 | Field | Meaning |
 |---|---|
 | `service` | a name under `services:` |
-| `query` | SQL; use `?` (MySQL) or `$1` (Postgres) for `params` |
-| `equals` | the whole result, as a list of rows; values compare as text |
+| `query` | SQL. Use `?` (MySQL) or `$1` (Postgres) for `params` |
+| `equals` | the whole result, as a list of rows. Values compare as text |
 | `rows` | the number of rows |
 | `contains` | some value contains this text |
 

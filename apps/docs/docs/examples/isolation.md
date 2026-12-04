@@ -44,4 +44,4 @@ hopper test
 
 ## What to expect
 
-All tests pass; the CLI marks one test flaky.
+All tests pass, and the CLI marks one test flaky.

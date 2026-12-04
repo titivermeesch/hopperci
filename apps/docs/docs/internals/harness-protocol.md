@@ -24,7 +24,7 @@ and sends them when it connects.
 |---|---|---|
 | `ping` | | server name, versions, Folia flag, tick, plugins with enabled state |
 | `console` | `command` | `output` lines, `success`, `error` |
-| `player` | `name` | state: location, health, food, game mode, op, inventory, armor, open window, effects; `null` when offline |
+| `player` | `name` | state: location, health, food, game mode, op, inventory, armor, open window, effects, or `null` when offline |
 | `permission` | `player`, `node` | `value`, `set` |
 | `setPermission` | `player`, `node`, `value` | |
 | `setOp` | `player`, `value` | |

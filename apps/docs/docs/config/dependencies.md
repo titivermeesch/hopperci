@@ -23,7 +23,7 @@ plugins:
 |---|---|---|
 | Modrinth | `modrinth:<slug>[@<version>]` | Picks a Paper, Spigot, Bukkit, Folia or Purpur build for the server version, falling back to the newest. |
 | Hangar | `hangar:[<owner>/]<slug>[@<version>]` | Paper builds from hangar.papermc.io. |
-| Spigot | `spigot:<id>[@<versionId>]` | Through the Spiget API. Free resources only; premium and externally hosted resources need a local path or `url:`. |
+| Spigot | `spigot:<id>[@<versionId>]` | Through the Spiget API. Free resources only. Premium and externally hosted resources need a local path or `url:`. |
 | URL | `url:<https url>` | Any direct jar link. |
 | Local | `./path/to/plugin.jar` | Inside the project folder. Commit it or produce it in `build:`. |
 

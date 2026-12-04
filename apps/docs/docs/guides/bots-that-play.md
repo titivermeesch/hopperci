@@ -87,7 +87,7 @@ export default function greeter(bot, options, api) {
 | `api.pathfinder` | `mineflayer-pathfinder` (`goals`, `Movements`) |
 
 Brain modules can `import` from `vec3`, `mineflayer`, `mineflayer-pathfinder` and `minecraft-data` without a
-`package.json`; Hopper provides them. Put brains in a folder under your tests folder; Hopper only runs files
+`package.json`, because Hopper provides them. Put brains in a folder under your tests folder. Hopper only runs files
 ending in `.yml` or `.test.ts` as tests.
 
 Tips for brains that play a real game:

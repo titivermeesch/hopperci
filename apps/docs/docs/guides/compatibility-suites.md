@@ -50,5 +50,5 @@ Plugins use the same specs as [dependencies](../config/dependencies.md) and land
 
 ## Cost
 
-Every set boots another server per version. `compat: popular` on two versions is 14 servers; run it on a schedule or
+Every set boots another server per version. `compat: popular` on two versions is 14 servers, so run it on a schedule or
 before releases, not on every push.

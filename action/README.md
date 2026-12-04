@@ -1,6 +1,6 @@
 # Hopper GitHub Action
 
-Runs [Hopper](https://titivermeesch.github.io/hopperci) end-to-end tests for a Minecraft plugin: real Paper, Purpur or Folia
+Runs [Hopper](https://titivermeesch.github.io/hopperci) end-to-end tests for a Minecraft plugin: real
 servers, bot players, the version matrix from your `hopper.yml`.
 
 ## Usage
