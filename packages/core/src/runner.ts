@@ -8,7 +8,7 @@ import type { PreparedCell, PreparedRun } from "./prepare.js";
 import type { CellResult, LogEntry, PerfSample, RunResult, Status, StepResult, TestResult } from "./results.js";
 import { emptySummary } from "./results.js";
 import { ServerProcess, dockerAvailable, findJava, type SandboxLimits, type ServerMode } from "./server.js";
-import { loadTestFile, uniqueNamesFor, type TestDef } from "./tests.js";
+import { FileHookTracker, hookDef, loadTestFile, skippedResult, uniqueNamesFor, withHooks, type FileHooks, type TestDef } from "./tests.js";
 import { explainBootFailure, flatSurfaceY } from "./compat.js";
 import { MetricsSampler, summarize } from "./perf.js";
 import { ServiceSet, renderTemplates, servicesFromEnv } from "./services.js";
@@ -23,7 +23,7 @@ import { makeLifecycle } from "./restart.js";
 import { readPluginMeta } from "./plugin-meta.js";
 import { freePort } from "./server.js";
 import { spawnSync } from "node:child_process";
-import { buildArgs, drainRegistry } from "./sdk.js";
+import { buildArgs, drainHooks, drainRegistry, type Hook } from "./sdk.js";
 import { errorMessage, parseDuration, sleep } from "./util.js";
 
 export type RunEvent =
@@ -74,7 +74,17 @@ export async function loadTests(runDir: string, prepared: PreparedRun, filter?: 
       if (/\.ya?ml$/.test(file)) tests.push(...loadTestFile(testsDir, file));
       else {
         drainRegistry();
+        drainHooks();
         await jiti.import(join(testsDir, file));
+        const hooks = drainHooks();
+        const all = (fns: Hook[]) => (fns.length ? async (ctx: TestContext) => { for (const fn of fns) await fn(buildArgs(ctx)); } : undefined);
+        const before = all(hooks.beforeEach);
+        const after = all(hooks.afterEach);
+        const beforeAll = all(hooks.beforeAll);
+        const afterAll = all(hooks.afterAll);
+        const fileHooks: FileHooks | undefined = beforeAll || afterAll
+          ? { beforeAll: beforeAll && hookDef(file, "beforeAll", beforeAll), afterAll: afterAll && hookDef(file, "afterAll", afterAll) }
+          : undefined;
         for (const r of drainRegistry()) {
           tests.push({
             file,
@@ -84,7 +94,8 @@ export async function loadTests(runDir: string, prepared: PreparedRun, filter?: 
             permissions: r.options.permissions ?? {},
             events: r.options.events ?? [],
             timeoutMs: r.options.timeout !== undefined ? parseDuration(r.options.timeout, 5000) : undefined,
-            run: (ctx) => r.fn(buildArgs(ctx)),
+            run: withHooks((ctx) => r.fn(buildArgs(ctx)), before, after),
+            fileHooks,
           });
         }
       }
@@ -254,9 +265,42 @@ async function runCell(
     result.bootMs = Date.now() - t0;
     emit({ type: "cell:booted", cell: cell.key, bootMs: result.bootMs });
 
+    const makeCtx = (def: TestDef) => {
+      const booted: BootedCell = (live as any).booted;
+      const ctx = new TestContext(booted.client, booted.connect.host, booted.connect.port, cell.botVersion, def.timeoutMs ?? prepared.timeoutMs);
+      ctx.testsDir = join(runDir, prepared.testsDir);
+      ctx.services = booted.services;
+      ctx.serviceSpecs = prepared.services;
+      for (const b of booted.backends) ctx.servers.set(b.name, b.client);
+      ctx.defaultServer = booted.defaultName;
+      ctx.bedrockPort = (booted.server as ServerProcess & { bedrockPort?: number }).bedrockPort ?? 0;
+      ctx.screenshots = prepared.screenshots === "off" && prepared.video === "off" ? null : { dir: join(runDir, "cells", cell.key, "shots"), runDir };
+      ctx.shotMode = prepared.screenshots;
+      ctx.camera = (live as any)?.camera ?? null;
+      ctx.videoMode = prepared.video;
+      ctx.lifecycle = makeLifecycle({ backends: booted.backends, defaultName: booted.defaultName, pluginFile: prepared.plugin?.file ?? null, pluginName, runDir, upgrades: prepared.upgrades ?? {} });
+      return ctx;
+    };
+    const report = (tr: TestResult) => {
+      result.tests.push(tr);
+      emit({ type: "test:end", cell: cell.key, file: tr.file, name: tr.name, status: tr.status, error: tr.error, durationMs: tr.durationMs });
+    };
+    const fileHooks = new FileHookTracker(async (hook) => {
+      const ctx = makeCtx(hook);
+      current = ctx;
+      try {
+        const tr = await runTest(ctx, hook, pluginName, prepared.failOnPluginErrors, ignore);
+        if (tr.status !== "passed") report(tr);
+        return tr;
+      } finally {
+        current = null;
+      }
+    });
+
     let lastFile: string | null = null;
     for (const def of tests) {
       if (opts.signal?.aborted) break;
+      if (lastFile !== null && def.file !== lastFile) await fileHooks.leave();
       if (prepared.isolation === "file" && lastFile !== null && def.file !== lastFile) {
         await shutdown();
         for (const d of dirs) {
@@ -267,23 +311,18 @@ async function runCell(
       }
       lastFile = def.file;
       const booted: BootedCell = (live as any).booted;
+      const { skip } = await fileHooks.enter(def);
+      if (skip) {
+        emit({ type: "test:start", cell: cell.key, file: def.file, name: def.name });
+        report(skippedResult(def, skip));
+        continue;
+      }
       emit({ type: "test:start", cell: cell.key, file: def.file, name: def.name });
       const maxAttempts = 1 + (def.retries ?? prepared.retries ?? 0);
       const earlier: TestResult[] = [];
       let tr!: TestResult;
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-        const ctx = new TestContext(booted.client, booted.connect.host, booted.connect.port, cell.botVersion, def.timeoutMs ?? prepared.timeoutMs);
-        ctx.testsDir = join(runDir, prepared.testsDir);
-        ctx.services = booted.services;
-        ctx.serviceSpecs = prepared.services;
-        for (const b of booted.backends) ctx.servers.set(b.name, b.client);
-        ctx.defaultServer = booted.defaultName;
-        ctx.bedrockPort = (booted.server as ServerProcess & { bedrockPort?: number }).bedrockPort ?? 0;
-        ctx.screenshots = prepared.screenshots === "off" && prepared.video === "off" ? null : { dir: join(runDir, "cells", cell.key, "shots"), runDir };
-        ctx.shotMode = prepared.screenshots;
-        ctx.camera = (live as any)?.camera ?? null;
-        ctx.videoMode = prepared.video;
-        ctx.lifecycle = makeLifecycle({ backends: booted.backends, defaultName: booted.defaultName, pluginFile: prepared.plugin?.file ?? null, pluginName, runDir, upgrades: prepared.upgrades ?? {} });
+        const ctx = makeCtx(def);
         current = ctx;
         const named = def.rename && (def.uniqueNames ?? prepared.uniqueNames) ? def.rename(uniqueNamesFor(def.players)) : def;
         if (coverage) for (const b of booted.backends) await b.client.call("coverage", { reset: true }).catch(() => {});
@@ -314,11 +353,11 @@ async function runCell(
         tr.error = `server main thread stalled: ${watchdog[0]}`;
       }
       result.watchdog.push(...watchdog.splice(0));
-      result.tests.push(tr);
-      emit({ type: "test:end", cell: cell.key, file: def.file, name: def.name, status: tr.status, error: tr.error, durationMs: tr.durationMs });
+      report(tr);
       const crashed = booted.backends.find((b) => b.server.exited) ?? (booted.proxy?.server.exited ? { name: "proxy", server: booted.proxy.server } : null);
       if (crashed) throw new Error(`${cell.network ? crashed.name : "server"} crashed during "${def.name}"\n${crashed.server.lastLines(30)}`);
     }
+    await fileHooks.leave();
     result.pluginErrors = cellLogs;
   } catch (e) {
     result.status = "errored";

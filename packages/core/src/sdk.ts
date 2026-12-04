@@ -50,10 +50,45 @@ export function test(name: string, optionsOrFn: TestOptions | ((a: TestArgs) => 
   registry().push({ name, options, fn });
 }
 
+export type Hook = (args: TestArgs) => Promise<void>;
+
+const HOOKS_KEY = Symbol.for("hopperci.hooks");
+type HookLists = { beforeEach: Hook[]; afterEach: Hook[]; beforeAll: Hook[]; afterAll: Hook[] };
+function hooks(): HookLists {
+  const g = globalThis as any;
+  return (g[HOOKS_KEY] ??= { beforeEach: [], afterEach: [], beforeAll: [], afterAll: [] });
+}
+
+/** Runs before every test in this file, after its players have joined. */
+export function beforeEach(fn: Hook) {
+  hooks().beforeEach.push(fn);
+}
+
+/** Runs after every test in this file, also when the test failed. */
+export function afterEach(fn: Hook) {
+  hooks().afterEach.push(fn);
+}
+
+/** Runs once before the first test in this file. No players are online, and players joined here leave when it ends. */
+export function beforeAll(fn: Hook) {
+  hooks().beforeAll.push(fn);
+}
+
+/** Runs once after the last test in this file, also when tests or beforeAll failed. */
+export function afterAll(fn: Hook) {
+  hooks().afterAll.push(fn);
+}
+
 /** Used by the runner: take everything registered while a file was imported. */
 export function drainRegistry(): RegisteredTest[] {
   const r = registry();
   return r.splice(0, r.length);
+}
+
+/** Used by the runner: take the hooks registered while a file was imported. */
+export function drainHooks(): HookLists {
+  const h = hooks();
+  return { beforeEach: h.beforeEach.splice(0), afterEach: h.afterEach.splice(0), beforeAll: h.beforeAll.splice(0), afterAll: h.afterAll.splice(0) };
 }
 
 const ACTIONS = ["say", "command", "click", "closeWindow", "hold", "use", "useOn", "place", "dig", "attack", "goto", "look", "jump", "drop", "respawn", "leave"] as const;

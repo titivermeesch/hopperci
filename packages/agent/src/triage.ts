@@ -219,7 +219,10 @@ export async function triageRun(opts: TriageOptions): Promise<TriageResult> {
             if (!def) return `test "${test.name}" not found in ${test.file}`;
             const results: TestResult[] = [];
             for (let i = 0; i < times; i++) {
-              const r = await sandbox.run(def.rename && def.uniqueNames !== false ? def.rename(Object.fromEntries(def.players.map((p) => [p, `${p.slice(0, 11)}_${Math.random().toString(36).slice(2, 6)}`]))) : def);
+              const named = def.rename && def.uniqueNames !== false ? def.rename(Object.fromEntries(def.players.map((p) => [p, `${p.slice(0, 11)}_${Math.random().toString(36).slice(2, 6)}`]))) : def;
+              const runs = await sandbox.runFile([named]);
+              // A failed beforeAll or afterAll explains the run better than the test's own result.
+              const r = runs.find((x) => x.status !== "passed" && x.status !== "skipped") ?? runs.find((x) => x.name === def.name)!;
               results.push(r);
               emit({ type: "test_run", path: test.file, status: r.status === "skipped" ? "errored" : r.status, error: r.error });
             }

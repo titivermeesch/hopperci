@@ -174,8 +174,7 @@ export async function runAgent(opts: AgentOptions): Promise<AgentResult> {
         insideDir(project.testsDir, path);
         const defs = loadTestFile(project.testsDir, path);
         const out: string[] = [];
-        for (const def of defs) {
-          const r = await sandbox.run(def);
+        for (const r of await sandbox.runFile(defs)) {
           emit({ type: "test_run", path, status: r.status === "skipped" ? "errored" : r.status, error: r.error });
           out.push(describeResult(r));
         }

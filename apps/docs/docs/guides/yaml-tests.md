@@ -39,6 +39,61 @@ tests:
       - expect.chat: { player: alice, contains: "must be positive" }
 ```
 
+## Shared setup and cleanup
+
+In a file with `tests:`, put steps that every test in the file needs under `beforeEach` and `afterEach` at the top
+of the file:
+
+```yaml title="hopper/tests/pay.yml"
+beforeEach:
+  - console: eco set alice 100
+  - console: eco set bob 0
+afterEach:
+  - console: eco reset
+
+tests:
+  - name: paying another player moves coins
+    players: [alice, bob]
+    steps:
+      - alice: /pay bob 20
+      - expect.console: { command: "balance bob", contains: "bob has 20 coins." }
+
+  - name: paying more than you have is rejected
+    players: [alice, bob]
+    steps:
+      - alice: /pay bob 500
+      - expect.chat: { player: alice, contains: "not enough coins" }
+```
+
+`beforeEach` runs after the players have joined and before the test's own steps. `afterEach` runs after them,
+and it also runs when the test or `beforeEach` failed, so you can use it to clean up plugin data. If `afterEach`
+fails, the test fails. When both the test and `afterEach` fail, the report shows the test's error.
+
+A player named in `beforeEach` or `afterEach` must be in the `players` of every test in the file. Both steps
+show up in the report with the test's own steps.
+
+`beforeAll` and `afterAll` run once per file instead of around each test. `beforeAll` runs before the first test
+in the file and `afterAll` after the last one:
+
+```yaml title="hopper/tests/arena.yml"
+beforeAll:
+  - console: arena create test_arena
+afterAll:
+  - console: arena delete test_arena
+
+tests:
+  - name: joining the arena teleports you there
+    players: [alice]
+    steps:
+      - alice: /arena join test_arena
+      - expect.chat: { player: alice, contains: "Welcome to test_arena" }
+```
+
+No players are online while they run, so they only take server steps such as `console`, `setBlock` and
+`expect.block`. If `beforeAll` fails, Hopper skips every test in the file and reports why. `afterAll` still runs,
+so it can undo a partial setup. A hook shows up in the results only when it fails, and then it fails the run.
+With `isolation: file`, `beforeAll` runs on the fresh server folder of its file.
+
 ## Test fields
 
 | Field | Required | Meaning |
@@ -81,12 +136,17 @@ The [step reference](../reference/steps.md) lists every step with its arguments.
 
 1. Hopper resets server-side player state from the previous test and disconnects its bots.
 2. The players in `players` join, in order. Hopper applies `op` and `permissions`.
-3. Steps run one by one. The first failing step stops the test.
-4. If your plugin logged an error with a stack trace during the test, the test fails even when every step
+3. The file's `beforeEach` steps run, then the test's steps, one by one. The first failing step stops the test.
+4. The file's `afterEach` steps run, also when the test failed.
+
+The file's `beforeAll` runs before the first of these, and its `afterAll` after the last test of the file.
+5. If your plugin logged an error with a stack trace during the test, the test fails even when every step
    passed.
 
 All tests in a run share one server per version. Hopper resets the players, not your plugin's data, so set the
 state a test needs at its start, for example `console: eco set alice 100`, instead of relying on an earlier test.
+`beforeEach` saves you from repeating that in every test of a file, and `beforeAll` sets up what the whole file
+shares.
 
 ## Coordinates
 

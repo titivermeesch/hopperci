@@ -269,7 +269,7 @@ function perfLine(m: NonNullable<RunResult["cells"][number]["metricsSummary"]>) 
 
 function printSummary(r: RunResult, runDir: string) {
   const s = r.summary;
-  const parts = [s.passed && pc.green(`${s.passed} passed`), s.failed && pc.red(`${s.failed} failed`), s.errored && pc.magenta(`${s.errored} errored`)].filter(Boolean);
+  const parts = [s.passed && pc.green(`${s.passed} passed`), s.failed && pc.red(`${s.failed} failed`), s.errored && pc.magenta(`${s.errored} errored`), s.skipped && pc.dim(`${s.skipped} skipped`)].filter(Boolean);
   const broken = r.cells.filter((c) => c.error);
   if (broken.length) parts.push(pc.magenta(`${broken.length} server${broken.length > 1 ? "s" : ""} failed to run (${broken.map((c) => c.key).join(", ")})`));
   console.log(`\n  ${block(r.status)} ${parts.join(pc.dim(" · ")) || pc.dim("no tests")}  ${pc.dim(secs(s.durationMs))}`);

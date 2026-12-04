@@ -4,7 +4,7 @@ export { prepareRun, botVersionFor, harnessJarPath, DEFAULT_CACHE, type Prepared
 export { executeRun, readPrepared, loadTests, bootCell, runTest, type BootedCell, type ExecuteOptions, type RunEvent } from "./runner.js";
 export { copyServerFolder, detectServer, detectProxy, isProxyFolder, readProperties, readSpawn, type DetectedServer, type DetectedProxy } from "./server-from.js";
 export { readPluginMeta, readJarResources, listJarClasses, type PluginMeta } from "./plugin-meta.js";
-export { validateTestYaml, loadTestFile, STEP_REFERENCE, type TestDef } from "./tests.js";
+export { validateTestYaml, loadTestFile, STEP_REFERENCE, FileHookTracker, skippedResult, type TestDef, type FileHooks } from "./tests.js";
 export { TestContext, ServerApi, Expectations } from "./context.js";
 export { HarnessClient } from "./harness-client.js";
 export { ServerProcess, findJava, dockerAvailable, type SandboxLimits, type ServerMode } from "./server.js";

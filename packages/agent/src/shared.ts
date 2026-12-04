@@ -5,6 +5,7 @@ import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import YAML from "yaml";
 import {
+  FileHookTracker,
   TestContext,
   bootCell,
   listJarClasses,
@@ -12,11 +13,13 @@ import {
   readJarResources,
   readPluginMeta,
   runTest,
+  skippedResult,
   type BootedCell,
   type SandboxLimits,
   type ServerMode,
   type PreparedRun,
   type Project,
+  type TestDef,
   type TestResult,
 } from "@hopperci/core";
 import type { AgentEvent } from "./events.js";
@@ -98,6 +101,18 @@ export class Sandbox {
     } finally {
       this.ctx = null;
     }
+  }
+
+  /** Runs tests from one file in order, with the file's beforeAll and afterAll around them. Failed hooks are included. */
+  async runFile(defs: TestDef[]): Promise<TestResult[]> {
+    const out: TestResult[] = [];
+    const hooks = new FileHookTracker(async (hook) => this.run(hook));
+    for (const def of defs) {
+      const { skip, results } = await hooks.enter(def);
+      out.push(...results, skip ? skippedResult(def, skip) : await this.run(def));
+    }
+    out.push(...(await hooks.leave()));
+    return out;
   }
 
   async stop() {

@@ -177,7 +177,10 @@ network:                         # multi-server: Velocity in front of several ba
 
 ## 3. Test files
 
-YAML test file (`*.yml`): either one test or `tests: [ ... ]`.
+YAML test file (`*.yml`): either one test or `tests: [ ... ]`. A file with `tests:` may also have top-level
+`beforeEach:` and `afterEach:` step lists that run around every test. `afterEach` also runs when the test failed.
+`beforeAll:` and `afterAll:` run once per file with no players online. A failed `beforeAll` skips the file's tests,
+and `afterAll` still runs. Hooks appear in results only when they fail.
 
 ```yaml
 name: player buys a sword

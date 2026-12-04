@@ -41,6 +41,14 @@ test("buying bread twice costs 10 coins", { players: ["carol"], events: ["ShopPu
 | `join(name)` | Join an extra player during the test. |
 | `step(label, fn)` | Wrap your own code as a named step in the report. |
 
+## Shared setup and cleanup
+
+`beforeEach(fn)` and `afterEach(fn)` run around every test in the file and receive the same arguments. `afterEach`
+also runs when the test failed. See [`beforeEach` and `afterEach`](../reference/typescript-api.md#beforeeach-and-aftereach).
+
+`beforeAll(fn)` and `afterAll(fn)` run once per file, before the first test and after the last. See
+[`beforeAll` and `afterAll`](../reference/typescript-api.md#beforeall-and-afterall).
+
 ## Player names
 
 In TypeScript, Hopper does not rewrite strings for you. Each bot joins with a suffix (`carol_x81k`), so use

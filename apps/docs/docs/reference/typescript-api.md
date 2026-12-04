@@ -6,10 +6,47 @@ title: TypeScript API
 # TypeScript API
 
 ```ts
-import { test } from "@hopperci/core/test";
+import { test, beforeEach, afterEach, beforeAll, afterAll } from "@hopperci/core/test";
 
 test(name: string, fn: (args) => Promise<void>): void;
 test(name: string, options: TestOptions, fn: (args) => Promise<void>): void;
+beforeEach(fn: (args) => Promise<void>): void;
+afterEach(fn: (args) => Promise<void>): void;
+beforeAll(fn: (args) => Promise<void>): void;
+afterAll(fn: (args) => Promise<void>): void;
+```
+
+## `beforeEach` and `afterEach`
+
+They apply to every test in the file they're called in, wherever they appear in it. `beforeEach` runs after the
+test's players have joined, and `afterEach` runs after the test body, also when the test or `beforeEach` failed.
+Both receive the same arguments as the test. With several of each, they run in the order you called them.
+
+```ts
+beforeEach(async ({ server }) => {
+  await server.console("eco set alice 100");
+});
+
+afterEach(async ({ server }) => {
+  await server.console("eco reset");
+});
+```
+
+## `beforeAll` and `afterAll`
+
+They run once per file. `beforeAll` runs before the first test in the file and `afterAll` after the last one.
+They receive `{ server, expect, player, join, step }`. No players are online, and a player you `join` leaves when
+the hook ends. If `beforeAll` throws, Hopper skips every test in the file and still runs `afterAll`. A hook shows
+up in the results only when it fails, and then it fails the run.
+
+```ts
+beforeAll(async ({ server }) => {
+  await server.console("arena create test_arena");
+});
+
+afterAll(async ({ server }) => {
+  await server.console("arena delete test_arena");
+});
 ```
 
 ## `TestOptions`

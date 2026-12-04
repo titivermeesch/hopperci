@@ -4,6 +4,7 @@ import { basename, join, relative } from "node:path";
 import pc from "picocolors";
 import {
   DEFAULT_CACHE,
+  FileHookTracker,
   HarnessClient,
   TestContext,
   bootCell,
@@ -12,11 +13,13 @@ import {
   loadTests,
   prepareRun,
   runTest,
+  skippedResult,
   uniqueNamesFor,
   type BootedCell,
   type PreparedCell,
   type PreparedRun,
   type Project,
+  type TestDef,
   type TestResult,
 } from "@hopperci/core";
 import { pinSpawn } from "./record.js";
@@ -179,26 +182,40 @@ export async function runWatch(dir: string, values: Values): Promise<number> {
     console.log(pc.bold(`\n  ${only ? `${files.length} changed file${files.length === 1 ? "" : "s"}` : "all tests"}`) + pc.dim(`  ${new Date().toLocaleTimeString("en-GB")}`));
     for (const e of errors) console.log(`    ${square("errored")} ${e.file} ${pc.dim(e.error.split("\n")[0])}`);
     for (const live of lives) {
-      for (const def of tests) {
-        if (stopping) return;
+      const label = lives.length > 1 ? pc.dim(`[${live.cell.key}] `) : "";
+      const show = (tr: TestResult) => {
+        results.push({ file: tr.file, name: tr.name, cell: live.cell.key, status: tr.status, error: tr.error, ms: tr.durationMs });
+        console.log(`    ${square(tr.status)} ${label}${tr.name.padEnd(48).slice(0, 48)} ${pc.dim(secs(tr.durationMs))}`);
+        if (tr.status !== "passed" && tr.error) console.log(pc.dim(`      ${tr.error.split("\n").slice(0, 4).join("\n      ")}`));
+      };
+      const runOne = async (def: TestDef) => {
         const b = live.booted;
         const ctx = new TestContext(b.client, b.connect.host, b.connect.port, live.cell.botVersion, def.timeoutMs ?? prepared.timeoutMs);
         ctx.testsDir = join(runDir, prepared.testsDir);
         for (const backend of b.backends) ctx.servers.set(backend.name, backend.client);
         ctx.defaultServer = b.defaultName;
         live.current = ctx;
-        const named = def.rename && (def.uniqueNames ?? prepared.uniqueNames) ? def.rename(uniqueNamesFor(def.players)) : def;
-        let tr: TestResult;
         try {
-          tr = await runTest(ctx, named, pluginName, prepared.failOnPluginErrors, ignore);
+          return await runTest(ctx, def, pluginName, prepared.failOnPluginErrors, ignore);
         } finally {
           live.current = null;
         }
-        results.push({ file: def.file, name: def.name, cell: live.cell.key, status: tr.status, error: tr.error, ms: tr.durationMs });
-        const label = lives.length > 1 ? pc.dim(`[${live.cell.key}] `) : "";
-        console.log(`    ${square(tr.status)} ${label}${def.name.padEnd(48).slice(0, 48)} ${pc.dim(secs(tr.durationMs))}`);
-        if (tr.status !== "passed" && tr.error) console.log(pc.dim(`      ${tr.error.split("\n").slice(0, 4).join("\n      ")}`));
+      };
+      const fileHooks = new FileHookTracker(async (hook) => {
+        const tr = await runOne(hook);
+        if (tr.status !== "passed") show(tr);
+        return tr;
+      });
+      for (const def of tests) {
+        if (stopping) return;
+        const { skip } = await fileHooks.enter(def);
+        if (skip) {
+          show(skippedResult(def, skip));
+          continue;
+        }
+        show(await runOne(def.rename && (def.uniqueNames ?? prepared.uniqueNames) ? def.rename(uniqueNamesFor(def.players)) : def));
       }
+      await fileHooks.leave();
     }
     last = only ? [...last.filter((r) => !only.has(r.file)), ...results] : results;
     lastRun = `last run ${secs(Date.now() - start)}`;

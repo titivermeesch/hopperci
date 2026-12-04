@@ -10,6 +10,7 @@ import { restartStep } from "./restart.js";
 import { clockAdvance, clockSet, withTestClock } from "./clock.js";
 import { sqlStep } from "./expect-extra.js";
 import { bedrockName, expectForm } from "./bedrock-shared.js";
+import type { TestResult } from "./results.js";
 
 export interface TestDef {
   file: string;
@@ -24,6 +25,60 @@ export interface TestDef {
   run: (ctx: TestContext) => Promise<void>;
   /** Same test with player names replaced everywhere (YAML tests only). */
   rename?: (names: Record<string, string>) => TestDef;
+  /** beforeAll and afterAll of the test's file. Every test in a file shares the same object. */
+  fileHooks?: FileHooks;
+}
+
+export interface FileHooks {
+  beforeAll?: TestDef;
+  afterAll?: TestDef;
+}
+
+/** Runs a hook like a test: fresh context, events subscribed, plugin errors checked, joined players reset after. */
+export type HookRunner = (hook: TestDef) => Promise<TestResult>;
+
+/**
+ * Runs each file's beforeAll before its first test and afterAll after its last. Feed it the tests in file order:
+ * call enter() before each test and leave() after the last one. Both return the hook results to report, which are
+ * only the ones that did not pass, so a passing hook doesn't count as a test.
+ */
+export class FileHookTracker {
+  private current: { hooks: FileHooks; skip: string | null } | null = null;
+  constructor(private runHook: HookRunner) {}
+
+  /** `skip` is set when the file's beforeAll failed. Report the test as skipped with that reason instead of running it. */
+  async enter(def: TestDef): Promise<{ skip: string | null; results: TestResult[] }> {
+    const hooks = def.fileHooks;
+    if (this.current && this.current.hooks === hooks) return { skip: this.current.skip, results: [] };
+    const results = await this.leave();
+    if (!hooks) return { skip: null, results };
+    this.current = { hooks, skip: null };
+    if (hooks.beforeAll) {
+      const r = await this.runHook(hooks.beforeAll);
+      if (r.status !== "passed") {
+        this.current.skip = `beforeAll failed: ${r.error ?? r.status}`;
+        results.push(r);
+      }
+    }
+    return { skip: this.current.skip, results };
+  }
+
+  /** afterAll runs even when beforeAll failed, so it can undo a partial setup. */
+  async leave(): Promise<TestResult[]> {
+    const hooks = this.current?.hooks;
+    this.current = null;
+    if (!hooks?.afterAll) return [];
+    const r = await this.runHook(hooks.afterAll);
+    return r.status === "passed" ? [] : [r];
+  }
+}
+
+export function skippedResult(def: TestDef, reason: string): TestResult {
+  return { file: def.file, name: def.name, status: "skipped", durationMs: 0, error: reason, steps: [], timeline: [] };
+}
+
+export function hookDef(file: string, kind: "beforeAll" | "afterAll", run: TestDef["run"], events: string[] = []): TestDef {
+  return { file, name: `${kind} (${file})`, players: [], op: [], permissions: {}, events, uniqueNames: false, retries: 0, run };
 }
 
 export function substituteNames<T>(value: T, names: Record<string, string>): T {
@@ -56,6 +111,9 @@ export const STEP_REFERENCE = { actions: ACTIONS, control: CONTROL, expects: EXP
 
 type Step = Record<string, unknown>;
 
+const HOOKS = ["beforeEach", "afterEach", "beforeAll", "afterAll"] as const;
+type Hooks = { beforeEach: Step[]; afterEach: Step[] };
+
 /** Validate a YAML test document. Returns a list of problems (empty when valid). */
 export function validateTestYaml(content: string): string[] {
   let doc: any;
@@ -66,6 +124,13 @@ export function validateTestYaml(content: string): string[] {
   }
   const tests: any[] = Array.isArray(doc?.tests) ? doc.tests : [doc];
   const errors: string[] = [];
+  const hooks: [string, any[]][] = [];
+  for (const h of HOOKS) {
+    if (doc?.[h] === undefined) continue;
+    if (!Array.isArray(doc.tests)) errors.push(`${h} only works at the top of a file with tests:`);
+    else if (!Array.isArray(doc[h])) errors.push(`${h} must be a list of steps`);
+    else hooks.push([h, doc[h]]);
+  }
   tests.forEach((t, ti) => {
     const where = tests.length > 1 ? `tests[${ti}]` : "test";
     if (!t || typeof t !== "object") return errors.push(`${where}: must be a mapping`);
@@ -85,6 +150,15 @@ export function validateTestYaml(content: string): string[] {
       const e = checkStep(s, players);
       if (e) errors.push(`${where} step ${si + 1}: ${e}`);
     });
+    for (const [h, steps] of hooks) if (h.endsWith("Each")) steps.forEach((s, si) => {
+      const e = checkStep(s, players);
+      if (e) errors.push(`${where} ${h} step ${si + 1}: ${e}`);
+    });
+  });
+  // No players are online during beforeAll and afterAll.
+  for (const [h, steps] of hooks) if (h.endsWith("All")) steps.forEach((s, si) => {
+    const e = checkStep(s, []);
+    if (e) errors.push(`${h} step ${si + 1}: ${e}`);
   });
   return errors;
 }
@@ -117,14 +191,44 @@ export function loadTestFile(testsDir: string, file: string): TestDef[] {
   if (problems.length) throw new Error(`${file}: ${problems.join("; ")}`);
   const doc = YAML.parse(content);
   const raw: any[] = Array.isArray(doc.tests) ? doc.tests : [doc];
-  return raw.map((t) => toDef(file, t));
+  const hooks: Hooks = { beforeEach: (doc.beforeEach ?? []).map(normalizeStep), afterEach: (doc.afterEach ?? []).map(normalizeStep) };
+  const all = (kind: "beforeAll" | "afterAll") => {
+    if (!doc[kind]?.length) return undefined;
+    const def = toDef(file, { name: kind, steps: doc[kind] });
+    return hookDef(file, kind, def.run, def.events);
+  };
+  const fileHooks: FileHooks | undefined = doc.beforeAll?.length || doc.afterAll?.length ? { beforeAll: all("beforeAll"), afterAll: all("afterAll") } : undefined;
+  return raw.map((t) => toDef(file, t, hooks, fileHooks));
 }
 
-function toDef(file: string, t: any): TestDef {
+/**
+ * Runs `after` even when `before` or the test fails. When both the test and `after` fail, the test's error wins
+ * because it is the cause.
+ */
+export function withHooks<C>(run: (ctx: C) => Promise<void>, before?: (ctx: C) => Promise<void>, after?: (ctx: C) => Promise<void>): (ctx: C) => Promise<void> {
+  if (!before && !after) return run;
+  return async (ctx) => {
+    let failure: unknown;
+    try {
+      await before?.(ctx);
+      await run(ctx);
+    } catch (e) {
+      failure = e;
+    }
+    try {
+      await after?.(ctx);
+    } catch (e) {
+      failure ??= e;
+    }
+    if (failure !== undefined) throw failure;
+  };
+}
+
+function toDef(file: string, t: any, hooks: Hooks = { beforeEach: [], afterEach: [] }, fileHooks?: FileHooks): TestDef {
   {
     const steps: Step[] = (t.steps ?? []).map(normalizeStep);
     const events = new Set<string>(t.events ?? []);
-    for (const s of steps) {
+    for (const s of [...hooks.beforeEach, ...steps, ...hooks.afterEach]) {
       const [key, v] = Object.entries(s)[0];
       const k = key.split("@")[0];
       if (k === "expect.event") events.add(String((v as any).type));
@@ -140,13 +244,16 @@ function toDef(file: string, t: any): TestDef {
       timeoutMs: t.timeout ? parseDuration(t.timeout, 5000) : undefined,
       uniqueNames: t.uniqueNames,
       retries: t.retries !== undefined ? Number(t.retries) : undefined,
-      run: withTestClock(t.clock, robustRun(t, steps, (ctx, s) => runSteps(ctx, s.map(normalizeStep))) ?? (t.load
+      run: withTestClock(t.clock, withHooks(robustRun(t, steps, (ctx, s) => runSteps(ctx, s.map(normalizeStep))) ?? (t.load
         ? async (ctx) => {
             await runSteps(ctx, steps);
             await runLoad(ctx, parseLoad(t.load, t.limits), ctx.pluginName);
           }
-        : (ctx) => runSteps(ctx, steps))),
-      rename: (names) => ({ ...toDef(file, substituteNames({ ...t, name: undefined }, names)), name: String(t.name) }),
+        : (ctx) => runSteps(ctx, steps)),
+        hooks.beforeEach.length ? (ctx) => runSteps(ctx, hooks.beforeEach) : undefined,
+        hooks.afterEach.length ? (ctx) => runSteps(ctx, hooks.afterEach) : undefined)),
+      rename: (names) => ({ ...toDef(file, substituteNames({ ...t, name: undefined }, names), substituteNames(hooks, names), fileHooks), name: String(t.name) }),
+      fileHooks,
     };
   }
 }
