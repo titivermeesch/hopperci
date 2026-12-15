@@ -9,7 +9,7 @@ title: Getting started
 
 - Linux. Hopper is only tested on Linux for now. WSL2 on Windows runs Linux, so it is the closest match. macOS and native Windows may work
   with local JDKs, but running servers in Docker and `--sandbox` don't work there yet.
-- Node.js 20 or newer.
+- Node.js 22 or newer.
 - Docker, or the JDKs your server versions need. Hopper starts each server on the exact Java major version Paper
   asks for: 8 for 1.8 to 1.16, 17 for 1.17 to 1.20.4, 21 for 1.20.5 to 1.21, 25 for 26.x. When that JDK is not
   installed, Hopper runs the server in an `eclipse-temurin` container instead.

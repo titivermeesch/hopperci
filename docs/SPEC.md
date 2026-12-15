@@ -13,7 +13,7 @@ hopper/
   action/                 GitHub Action
 ```
 
-Package manager: pnpm workspaces. Node 20+. TypeScript, ESM everywhere.
+Package manager: pnpm workspaces. Node 22+. TypeScript, ESM everywhere.
 
 ---
 

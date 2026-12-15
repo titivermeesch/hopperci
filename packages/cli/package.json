@@ -21,7 +21,7 @@
     "cli"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "publishConfig": {
     "access": "public"
@@ -38,7 +38,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && chmod +x dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test dist/"
+    "test": "node --test \"dist/**/*.test.js\""
   },
   "dependencies": {
     "@hopperci/agent": "workspace:*",

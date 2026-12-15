@@ -32,9 +32,9 @@ export async function cmdDoctor(): Promise<number> {
   const add = (c: Check) => checks.push(c);
 
   const major = Number(process.versions.node.split(".")[0]);
-  add(major >= 20
+  add(major >= 22
     ? { group: "Core", name: "Node.js", level: "ok", detail: process.versions.node }
-    : { group: "Core", name: "Node.js", level: "fail", detail: `${process.versions.node}, Hopper needs 20 or newer`, fix: "install Node.js 20+" });
+    : { group: "Core", name: "Node.js", level: "fail", detail: `${process.versions.node}, Hopper needs 22 or newer`, fix: "install Node.js 22 or newer" });
 
   const anyJdk = [8, 17, 21, 25].some((v) => findJava(v, true));
   const noDocker: Level = anyJdk ? "warn" : "fail";

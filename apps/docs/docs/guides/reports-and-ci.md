@@ -121,5 +121,5 @@ pipeline {
 }
 ```
 
-The runner needs Node 20 and either the JDKs your server versions use or Docker. See
+The runner needs Node 22 or newer and either the JDKs your server versions use or Docker. See
 [Versions and platforms](../config/versions.md#java-versions).

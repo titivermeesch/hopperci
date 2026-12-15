@@ -24,7 +24,7 @@ steps:
 
 Hopper is only tested on Linux for now. On Windows, WSL2 is the closest match.
 
-Needs Node 20 and Docker, or the JDK your server versions use.
+Needs Node 22 or newer and Docker, or the JDK your server versions use.
 
 | Command | Does |
 |---|---|

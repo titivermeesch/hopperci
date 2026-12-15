@@ -42,7 +42,7 @@ hopper generate "cover /pay and the shop GUI"   # the agent writes tests (needs 
 
 Hopper is only tested on Linux for now. On Windows, WSL2 is the closest match.
 
-You need Node 20 and Docker, or the JDKs your server versions need (8 for 1.8-1.16, 17 for 1.17-1.20.4, 21 for
+You need Node 22 or newer and Docker, or the JDKs your server versions need (8 for 1.8-1.16, 17 for 1.17-1.20.4, 21 for
 1.20.5-1.21, 25 for 26.x). Hopper uses a local JDK only when its major version matches exactly. Otherwise it runs
 the server in an `eclipse-temurin` container with the right JDK.
 

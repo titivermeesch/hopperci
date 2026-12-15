@@ -21,7 +21,7 @@
     "mineflayer"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "publishConfig": {
     "access": "public"
@@ -56,7 +56,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test dist/"
+    "test": "node --test \"dist/**/*.test.js\""
   },
   "dependencies": {
     "adm-zip": "^0.6.1",
