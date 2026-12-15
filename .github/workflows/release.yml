@@ -1,7 +1,7 @@
 # Release HopperCI to npm. Start it from the Actions tab: "release" > Run workflow > pick patch, minor or major.
 # It bumps @hopperci/core, @hopperci/agent and hopperci to the next version, rebuilds the harness jar, builds and
 # tests, publishes the three packages, then commits the version, tags vX.Y.Z and creates a GitHub release.
-# Needs the repository secret NPM_TOKEN: an npm automation token for an account that can publish @hopperci/*.
+# Publishes with npm trusted publishing: each package's Trusted Publisher on npmjs.com names this repo and release.yml.
 name: release
 
 on:
@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 concurrency:
   group: release
@@ -31,9 +32,8 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
-          registry-url: https://registry.npmjs.org
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -51,8 +51,6 @@ jobs:
 
       - name: Build, test, pack and publish
         run: scripts/release.sh --publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Commit, tag and push
         run: |
