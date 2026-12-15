@@ -34,12 +34,19 @@ check "$OUT"/hopperci-core-*.tgz "dist/bot-host.js"
 check "$OUT"/hopperci-agent-*.tgz "dist/index.js"
 check "$OUT"/hopperci-[0-9]*.tgz "dist/index.js"
 
+# A release that failed halfway can be run again: versions already on npm are skipped.
+publish() {
+  local name version
+  name=$(tar -xOzf "$1" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0)).name')
+  version=$(tar -xOzf "$1" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0)).version')
+  if [[ "$(npm view "$name@$version" version 2>/dev/null)" == "$version" ]]; then
+    echo "$name@$version is already published, skipping"
+  elif [[ $PUBLISH == 1 ]]; then npm publish "$1" --access public
+  else npm publish "$1" --access public --dry-run; fi
+}
+
 # Order matters: the CLI depends on the other two.
-for name in core agent; do
-  tgz=$(ls "$OUT"/hopperci-$name-*.tgz)
-  if [[ $PUBLISH == 1 ]]; then npm publish "$tgz" --access public; else npm publish "$tgz" --access public --dry-run; fi
-done
-tgz=$(ls "$OUT"/hopperci-[0-9]*.tgz)
-if [[ $PUBLISH == 1 ]]; then npm publish "$tgz" --access public; else npm publish "$tgz" --access public --dry-run; fi
+for name in core agent; do publish "$(ls "$OUT"/hopperci-$name-*.tgz)"; done
+publish "$(ls "$OUT"/hopperci-[0-9]*.tgz)"
 
 echo "packages in $OUT/ $( [[ $PUBLISH == 1 ]] && echo published || echo checked, nothing published )"
