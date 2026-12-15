@@ -1,4 +1,4 @@
-name: Hopper
+name: Hopper Minecraft Tests
 description: Run end-to-end tests for a Minecraft plugin on real servers.
 branding:
   icon: box
