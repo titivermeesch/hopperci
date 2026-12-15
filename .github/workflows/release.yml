@@ -2,6 +2,8 @@
 # It bumps @hopperci/core, @hopperci/agent and hopperci to the next version, rebuilds the harness jar, builds and
 # tests, publishes the three packages, then commits the version, tags vX.Y.Z and creates a GitHub release.
 # Publishes with npm trusted publishing: each package's Trusted Publisher on npmjs.com names this repo and release.yml.
+# Then it copies action/ to titivermeesch/hopper-action (scripts/sync-action.sh), with the repository secret
+# ACTION_REPO_TOKEN: a fine-grained token with Contents read and write on that repo.
 name: release
 
 on:
@@ -65,3 +67,8 @@ jobs:
         run: gh release create "v${{ steps.version.outputs.version }}" --title "v${{ steps.version.outputs.version }}" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
+
+      - name: Sync the GitHub Action
+        run: scripts/sync-action.sh "${{ steps.version.outputs.version }}"
+        env:
+          GH_TOKEN: ${{ secrets.ACTION_REPO_TOKEN }}
