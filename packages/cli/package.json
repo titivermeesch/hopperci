@@ -1,6 +1,6 @@
 {
   "name": "hopperci",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "End-to-end tests for Minecraft server plugins",
   "license": "MIT",
   "homepage": "https://titivermeesch.github.io/hopperci",
