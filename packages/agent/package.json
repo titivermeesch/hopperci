@@ -1,6 +1,6 @@
 {
   "name": "@hopperci/agent",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Test-writing and failure-triage agent for Hopper, on the Claude API.",
   "license": "MIT",
   "homepage": "https://titivermeesch.github.io/hopperci",
