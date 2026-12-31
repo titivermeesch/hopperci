@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { homedir } from "node:os";
+import { parseArgs } from "node:util";
 import { ConfigError } from "@hopperci/core";
 import { reportable, scrub } from "./telemetry.js";
 
@@ -31,6 +32,13 @@ test("reportable skips user errors, machine problems and hopper's own messages",
   const own = new Error("sha mismatch");
   own.stack = "Error: sha mismatch\n    at check (/home/x/node_modules/@hopperci/core/dist/cache.js:10:5)";
   assert.equal(reportable(own, isUserError), false);
+});
+
+test("reportable skips flags the command line does not know", () => {
+  assert.throws(
+    () => parseArgs({ args: ["--nope"], options: {} }),
+    (e) => !reportable(e, isUserError),
+  );
 });
 
 test("reportable sends type errors and errors thrown outside hopper's code", () => {

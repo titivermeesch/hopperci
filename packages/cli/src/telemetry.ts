@@ -7,8 +7,8 @@ import pc from "picocolors";
 // Crash reports for the CLI itself, sent to Sentry without the SDK so startup stays fast and the payload stays
 // ours to scrub. Plugin errors and server output are never sent.
 
-// The Sentry DSN of the Hopper project. Empty: reporting is off in this build.
-const BUILT_IN_DSN = "";
+// The Sentry DSN of the Hopper project. It can only send events, so it is safe to publish. Empty turns reporting off.
+const BUILT_IN_DSN = "https://074702d84cc37c4f5657b110aa95b177@o4512695451058176.ingest.de.sentry.io/4512695458791504";
 const DSN = process.env.HOPPER_SENTRY_DSN ?? BUILT_IN_DSN;
 const CONFIG = join(process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config"), "hopper", "telemetry.json");
 const ENV_CODES = new Set(["ENOTFOUND", "ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "EHOSTUNREACH", "ENETUNREACH", "EACCES", "EPERM", "ENOSPC", "EROFS", "EMFILE"]);
@@ -112,13 +112,18 @@ function frames(stack: string | undefined) {
   return out.reverse();
 }
 
+/** Whether Node's parseArgs rejected the command line, such as an unknown flag. */
+export function isUsageError(e: unknown): boolean {
+  return e instanceof Error && String((e as { code?: string }).code).startsWith("ERR_PARSE_ARGS_");
+}
+
 /**
  * Whether an error looks like a Hopper bug. A plain Error that Hopper's own code throws carries a message meant for
- * the user (a missing build, a sha mismatch) and stays local, as do config mistakes and the machine's own problems
- * (network, permissions, disk). Type errors and errors thrown inside libraries or Node are reported.
+ * the user (a missing build, a sha mismatch) and stays local, as do config mistakes, wrong flags and the machine's own
+ * problems (network, permissions, disk). Type errors and errors thrown inside libraries or Node are reported.
  */
 export function reportable(e: unknown, isUserError: (e: unknown) => boolean): boolean {
-  if (!(e instanceof Error) || isUserError(e)) return false;
+  if (!(e instanceof Error) || isUserError(e) || isUsageError(e)) return false;
   const code = (e as { code?: string }).code;
   if (code && ENV_CODES.has(code)) return false;
   if (e.name !== "Error") return true;

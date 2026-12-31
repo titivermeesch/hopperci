@@ -18,7 +18,7 @@ import {
 import { dropServerFolders, pruneRuns } from "./prune.js";
 import { cmdReport, parseReporters, writeReports } from "./reporting.js";
 import { printRobust } from "./robust-report.js";
-import { captureException, cmdTelemetry, noteUsage, reportable, telemetryNotice, trackCommand } from "./telemetry.js";
+import { captureException, cmdTelemetry, isUsageError, noteUsage, reportable, telemetryNotice, trackCommand } from "./telemetry.js";
 
 // dist/index.js sits one folder below package.json, in the repo and in the npm package.
 const VERSION: string = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
@@ -119,7 +119,7 @@ async function main() {
     console.log(HELP);
     process.exit(cmd && cmd !== "help" && cmd !== "--help" ? 1 : 0);
   } catch (e) {
-    if (e instanceof ConfigError) console.error(pc.red(e.message));
+    if (e instanceof Error && (e instanceof ConfigError || isUsageError(e))) console.error(pc.red(e.message));
     else console.error(pc.red(e instanceof Error ? (e.stack ?? e.message) : String(e)));
     await crash(e);
     return finish(2);
